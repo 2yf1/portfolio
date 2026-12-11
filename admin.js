@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const store = window.PortfolioContent;
   let draft = structuredClone(store.defaults);
+  let draftBaseline = structuredClone(store.defaults);
   let currentTab = 'overview';
   let selectedIndex = 0;
   let authSession = null;
@@ -82,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
   const byId = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const stableStringify = value => Array.isArray(value) ? `[${value.map(stableStringify).join(',')}]` : value && typeof value === 'object' ? `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}` : JSON.stringify(value);
   const getPath = (object, path) => path.split('.').reduce((value, key) => value?.[key], object);
   const canEdit = tab => accessProfile?.role === 'admin' || (tab !== 'users' && (accessProfile?.permissions || []).includes(tab));
   function setPath(object, path, value) {
@@ -111,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const full = field.full ? ' full' : '';
     const path = escapeHtml(field.path);
     if (field.type === 'checkbox') return `<div class="field${full}"><div class="check-field"><input type="checkbox" data-path="${path}" ${val ? 'checked' : ''}><label>${escapeHtml(field.label)}</label></div></div>`;
-    if (field.type === 'image') return `<div class="field${full}"><label>${escapeHtml(field.label)}</label><div class="image-field"><input type="text" data-path="${path}" value="${escapeHtml(val || '')}" placeholder="assets/photo.jpg أو رابط صورة"><label class="upload-button"><i class="fas fa-upload"></i> رفع صورة<input class="image-upload" type="file" accept="image/*" hidden></label><img class="image-preview" src="${escapeHtml(val || '')}" alt="معاينة الصورة" ${val ? '' : 'hidden'}></div><span class="hint">تُحفظ الصورة المرفوعة داخل هذا المتصفح. يفضّل أن يكون حجمها أقل من 1.2 ميغابايت.</span></div>`;
+    if (field.type === 'image') return `<div class="field${full}"><label>${escapeHtml(field.label)}</label><div class="image-field"><input type="text" data-path="${path}" value="${escapeHtml(val || '')}" placeholder="assets/photo.jpg أو رابط صورة"><label class="upload-button"><i class="fas fa-upload"></i> رفع صورة<input class="image-upload" type="file" accept="image/*" hidden></label><img class="image-preview" src="${escapeHtml(val || '')}" alt="معاينة الصورة" ${val ? '' : 'hidden'}></div><span class="hint">تُحفظ الصورة في قاعدة البيانات بعد الضغط على حفظ التغييرات. يفضّل أن يكون حجمها أقل من 1.2 ميغابايت.</span></div>`;
     if (field.type === 'color') return `<div class="field"><label>${escapeHtml(field.label)}</label><input type="color" data-path="${path}" value="${escapeHtml(val || '#71d9c7')}"></div>`;
     const inputType = ['email', 'url'].includes(field.type) ? field.type : 'text';
     const display = field.type === 'lines' ? String(val || '').replaceAll('|', '\n') : val || '';
@@ -189,10 +191,15 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   byId('save-button').addEventListener('click', async () => {
     updateDraft();
-    try { await api('content', 'PUT', { content: draft }); store.write(draft); markSaved(); notify('تم حفظ المحتوى على الخادم ونشره للموقع.'); refreshCounts(); }
-    catch (error) { console.error(error); notify(error.message || 'تعذر الحفظ على الخادم.', true); }
+    const payload = accessProfile?.role === 'admin'
+      ? { content: draft }
+      : { sections: Object.fromEntries(Object.keys(draft).filter(key => (accessProfile?.permissions || []).includes(key) && stableStringify(draft[key]) !== stableStringify(draftBaseline[key])).map(key => [key, draft[key]])) };
+    try {
+      if (accessProfile?.role !== 'admin' && !Object.keys(payload.sections).length) return notify('لا توجد تغييرات في الأقسام المصرّح لك بها.');
+      await api('content', 'PUT', payload); draftBaseline = structuredClone(draft); store.write(draft); markSaved(); notify('تم حفظ المحتوى على الخادم ونشره للموقع.'); refreshCounts();
+    } catch (error) { console.error(error); notify(error.message || 'تعذر الحفظ على الخادم.', true); }
   });
-  function refreshCounts() { byId('count-projects').textContent = draft.projects.length; byId('count-skills').textContent = draft.skills.length; byId('count-services').textContent = draft.services.length; }
+  function refreshCounts() { byId('count-projects').textContent = draft.projects.filter(item => item.visible !== false).length; byId('count-skills').textContent = draft.skills.filter(item => item.visible !== false).length; byId('count-services').textContent = draft.services.filter(item => item.visible !== false).length; }
   byId('export-button').addEventListener('click', () => {
     updateDraft(); const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'younes-portfolio-backup.json'; link.click(); URL.revokeObjectURL(url); notify('تم تنزيل نسخة احتياطية من محتوى الموقع.');
   });
@@ -213,7 +220,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const node = byId('auth-message'); node.textContent = text; node.classList.toggle('show', Boolean(text)); node.style.background = error ? '' : 'rgba(111,148,113,.13)'; node.style.color = error ? '' : 'var(--accent-cyan)';
   }
   function saveSession(session) {
-    authSession = { ...session, expires_at: Number(session.expires_at) || Date.now() + Number(session.expires_in || 3600) * 1000 };
+    const expiry = Number(session.expires_at);
+    const expiryMs = expiry ? (expiry < 1_000_000_000_000 ? expiry * 1000 : expiry) : Date.now() + Number(session.expires_in || 3600) * 1000;
+    authSession = { ...session, expires_at: expiryMs };
     sessionStorage.setItem('portfolio-session', JSON.stringify(authSession));
   }
   async function getAccessToken() {
@@ -250,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!me.role) throw new Error('هذا الحساب ليس لديه صلاحية للوحة التحكم.');
     const response = await api('content');
     draft = store.merge(store.defaults, response.content || store.defaults);
+    draftBaseline = structuredClone(draft);
     document.body.classList.add('authenticated');
     applyAccess(); refreshCounts(); markSaved(); renderTab('overview');
     messageAuth('', false);
@@ -262,8 +272,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function setAuthMode(status) {
     bootstrapMode = !status.hasAdmin && status.bootstrapReady;
-    byId('auth-email').value = status.adminEmail || '';
-    byId('auth-email').readOnly = bootstrapMode;
+    byId('auth-email').value = '';
+    byId('auth-email').readOnly = false;
     byId('bootstrap-token-field').hidden = !bootstrapMode;
     byId('auth-title').textContent = bootstrapMode ? 'تهيئة حساب المسؤول الأول' : 'تسجيل الدخول';
     byId('auth-description').textContent = bootstrapMode ? 'إنشاء حساب المسؤول الأول لمرة واحدة. أدخل كلمة المرور التي اخترتها ورمز التهيئة السري.' : 'أدخل بريدك وكلمة المرور للوصول الآمن إلى لوحة التحكم.';

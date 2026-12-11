@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const safeImage = value => /^(https:\/\/|assets\/|\.\/|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(String(value || '')) ? String(value) : '';
     const safeLink = value => /^https:\/\//i.test(String(value || '')) ? String(value) : '#';
 
-    // Paint editable site content from the dashboard's browser-local content store.
+    // Render the cached starter content, then replace it with the public database copy on Netlify.
     function renderContent() {
         document.querySelectorAll('#year, #year-ar').forEach(el => el.textContent = new Date().getFullYear());
         const visibility = data.visibility || {};
