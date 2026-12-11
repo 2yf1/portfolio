@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>لوحة التحكم | يونس الحميري</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.5.1/css/all.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <section class="auth-gate" id="auth-gate">
+    <div class="auth-card"><a class="admin-brand" href="index.html"><span class="brand-mark"><i class="fas fa-layer-group"></i></span><span><strong>مساحة التحكم</strong><small>Younes · Portfolio</small></span></a>
+      <span class="eyebrow">PRIVATE WORKSPACE</span><h1 id="auth-title">تسجيل الدخول</h1><p id="auth-description">أدخل بريدك وكلمة المرور للوصول الآمن إلى لوحة التحكم.</p>
+      <form id="auth-form"><label>البريد الإلكتروني<input type="email" name="email" id="auth-email" autocomplete="username" required></label><label>كلمة المرور<input type="password" name="password" id="auth-password" autocomplete="current-password" required></label><label id="bootstrap-token-field" hidden>رمز التهيئة المؤقت<input type="password" id="bootstrap-token" autocomplete="off"><small>أدخله من متغير ADMIN_BOOTSTRAP_TOKEN الذي أعددته في Netlify.</small></label><button class="admin-primary" id="auth-submit" type="submit"><i class="fas fa-lock"></i> دخول آمن</button></form>
+      <div class="auth-message" id="auth-message" role="status"></div><div class="auth-security"><i class="fas fa-shield-halved"></i><span>تتم المصادقة والتحقق من الصلاحيات على الخادم، ولا تُحفظ كلمة المرور في المتصفح.</span></div>
+    </div>
+  </section>
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <a class="admin-brand" href="index.html"><span class="brand-mark"><i class="fas fa-layer-group"></i></span><span><strong>مساحة التحكم</strong><small>Younes · Portfolio</small></span></a>
+      <div class="sidebar-caption">إدارة الموقع</div>
+      <nav class="admin-nav" aria-label="أقسام لوحة التحكم">
+        <button class="admin-tab active" data-tab="overview"><i class="fas fa-chart-pie"></i> نظرة عامة</button>
+        <button class="admin-tab admin-only" data-tab="visibility" hidden><i class="fas fa-eye"></i> إظهار وإخفاء</button>
+        <button class="admin-tab" data-tab="profile"><i class="fas fa-user-astronaut"></i> الملف الشخصي</button>
+        <button class="admin-tab" data-tab="labels"><i class="fas fa-language"></i> العناوين والأزرار</button>
+        <button class="admin-tab" data-tab="about"><i class="fas fa-address-card"></i> نبذة عني</button>
+        <button class="admin-tab" data-tab="projects"><i class="fas fa-briefcase"></i> المشاريع</button>
+        <button class="admin-tab" data-tab="skills"><i class="fas fa-wand-magic-sparkles"></i> المهارات</button>
+        <button class="admin-tab" data-tab="experience"><i class="fas fa-timeline"></i> الخبرات</button>
+        <button class="admin-tab" data-tab="services"><i class="fas fa-shapes"></i> الخدمات</button>
+        <button class="admin-tab" data-tab="objective"><i class="fas fa-bullseye"></i> الهدف المهني</button>
+        <button class="admin-tab" data-tab="contact"><i class="fas fa-paper-plane"></i> التواصل</button>
+        <button class="admin-tab admin-only" data-tab="users" hidden><i class="fas fa-user-shield"></i> المستخدمون والصلاحيات</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="saved-indicator"><span class="status-dot"></span><span id="save-state">جارٍ التحقق من الاتصال</span></div><a href="index.html" class="back-site"><i class="fas fa-arrow-up-right-from-square"></i> عرض الموقع</a></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-topbar"><div><span class="eyebrow">PORTFOLIO MANAGEMENT</span><h1 id="page-heading">نظرة عامة</h1></div><div class="topbar-actions"><button class="admin-icon-button" id="theme-switch" title="تغيير المظهر"><i class="fas fa-moon"></i></button><button class="admin-secondary" id="logout-button"><i class="fas fa-right-from-bracket"></i> خروج</button><button class="admin-secondary" id="export-button"><i class="fas fa-download"></i> تصدير نسخة</button><button class="admin-primary" id="save-button"><i class="fas fa-check"></i> حفظ التغييرات</button></div></header>
+      <div id="notice" class="admin-notice" role="status" aria-live="polite"></div>
+      <section id="panel-overview" class="admin-panel active">
+        <div class="welcome-card"><div><span class="welcome-kicker">أهلاً بك في مساحة عملك</span><h2>موقعك، بطريقتك.</h2><p>عدّل نصوص وصور وأقسام معرض أعمالك من هنا، ثم احفظ لتظهر التغييرات على الموقع في هذا المتصفح.</p><a href="index.html" class="welcome-link">زيارة الموقع <i class="fas fa-arrow-left"></i></a></div><div class="welcome-art"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><i class="fas fa-sparkles"></i></div></div>
+        <div class="overview-grid"><article class="overview-stat"><span class="stat-icon purple"><i class="fas fa-briefcase"></i></span><small>المشاريع</small><strong id="count-projects">0</strong><span>مشاريع ظاهرة في الموقع</span></article><article class="overview-stat"><span class="stat-icon blue"><i class="fas fa-code"></i></span><small>المهارات</small><strong id="count-skills">0</strong><span>مهارة وتقنية</span></article><article class="overview-stat"><span class="stat-icon mint"><i class="fas fa-shapes"></i></span><small>الخدمات</small><strong id="count-services">0</strong><span>خدمة تقدمها</span></article></div>
+        <div class="panel-card quick-card"><div class="card-heading"><div><span class="eyebrow">ابدأ من هنا</span><h3>تحكم كامل بمحتوى موقعك</h3></div><i class="fas fa-arrow-trend-up"></i></div><div class="quick-actions"><button data-open-tab="profile"><i class="fas fa-user-pen"></i><span><b>تحديث بياناتك</b><small>الاسم، التخصص، والصورة الشخصية</small></span><i class="fas fa-chevron-left"></i></button><button data-open-tab="projects"><i class="fas fa-images"></i><span><b>إدارة المشاريع</b><small>أضف مشروعاً أو غيّر الصور والوصف</small></span><i class="fas fa-chevron-left"></i></button><button id="import-trigger"><i class="fas fa-file-import"></i><span><b>استعادة نسخة احتياطية</b><small>استورد ملف بيانات محفوظ مسبقاً</small></span><i class="fas fa-chevron-left"></i></button></div></div>
+        <div class="panel-card password-card"><div class="card-heading"><div><span class="eyebrow">ACCOUNT SECURITY</span><h3>تغيير كلمة المرور</h3></div><i class="fas fa-key"></i></div><form id="password-form" class="password-form"><label>كلمة مرور جديدة<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><label>تأكيد كلمة المرور<input name="confirm" type="password" minlength="12" autocomplete="new-password" required></label><button class="admin-secondary" type="submit">تحديث كلمة المرور</button></form><p class="security-note">استخدم عبارة مرور فريدة وطويلة، ولا تشاركها في المحادثات أو المستودع.</p></div>
+      </section>
+      <section id="panel-editor" class="admin-panel"><div class="editor-layout"><aside class="items-column" id="items-column"><div class="items-title"><div><span class="eyebrow">قائمة المحتوى</span><h3 id="collection-heading">العناصر</h3></div><button class="add-item" id="add-item"><i class="fas fa-plus"></i> إضافة</button></div><div id="item-list" class="item-list"></div></aside><div class="panel-card form-card"><div class="card-heading"><div><span class="eyebrow" id="form-kicker">تحرير المحتوى</span><h3 id="form-heading">التفاصيل</h3></div><button class="delete-item" id="delete-item"><i class="fas fa-trash-can"></i> حذف</button></div><form id="editor-form" class="editor-form"></form></div></div></section>
+      <section id="panel-users" class="admin-panel">
+        <div class="panel-card users-panel"><div class="card-heading"><div><span class="eyebrow">ACCESS CONTROL</span><h3>إضافة عضو جديد</h3></div><i class="fas fa-user-plus"></i></div><form id="user-create-form" class="user-create-form"><label>البريد الإلكتروني<input name="email" type="email" required autocomplete="off"></label><label>كلمة مرور مؤقتة<input name="password" type="password" minlength="12" required autocomplete="new-password"><small>استخدم 12 حرفاً على الأقل. اطلب من العضو تغييرها بعد تسجيل الدخول.</small></label><fieldset class="permission-options"><legend>الأقسام المسموح بها</legend><div id="permission-checkboxes"></div></fieldset><button class="admin-primary" type="submit"><i class="fas fa-user-plus"></i> إنشاء الحساب</button></form></div>
+        <div class="panel-card users-table-card"><div class="card-heading"><div><span class="eyebrow">TEAM MEMBERS</span><h3>المستخدمون الحاليون</h3></div><button class="admin-secondary" id="reload-users"><i class="fas fa-rotate"></i> تحديث</button></div><div id="users-list" class="users-list"></div></div>
+      </section>
+      <footer class="admin-footer"><span>صُنع بعناية لموقع يونس الحميري</span><button id="reset-button">استعادة محتوى البداية</button></footer>
+    </main>
+  </div>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <script src="portfolio-data.js"></script><script src="admin.js"></script>
+</body>
+</html>

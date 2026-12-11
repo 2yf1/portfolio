@@ -2,21 +2,21 @@
    CSS Variables & Tokens
    ========================================================================== */
 :root {
-    /* Dark Mode (Default) Colors */
-    --bg-main: #0B0F19;
-    --bg-darker: #06090F;
-    --card-bg: rgba(22, 30, 46, 0.6);
-    --card-border: rgba(255, 255, 255, 0.08);
+    /* Quiet evergreen, soft sage and warm stone */
+    --bg-main: #171b18;
+    --bg-darker: #111512;
+    --card-bg: rgba(35, 42, 36, 0.82);
+    --card-border: rgba(222, 226, 214, 0.11);
 
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
+    --text-primary: #f0f1e9;
+    --text-secondary: #b9c0b4;
+    --text-muted: #929a8e;
 
-    --accent-blue: #3B82F6;
-    --accent-purple: #8B5CF6;
-    --accent-cyan: #06B6D4;
+    --accent-blue: #a9b9a6;
+    --accent-purple: #c0b39b;
+    --accent-cyan: #b4c3a8;
 
-    --gradient-primary: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    --gradient-primary: linear-gradient(130deg, #7e9782 0%, #aab99d 55%, #c6b48f 100%);
     --gradient-secondary: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
 
     /* Typography */
@@ -30,7 +30,7 @@
 
     /* Effects */
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+    --shadow-glow: 0 0 22px rgba(159, 177, 145, 0.24);
     --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.5);
     --glass-blur: blur(12px);
 
@@ -40,17 +40,21 @@
 
 /* Light Theme Overrides */
 html.light-theme {
-    --bg-main: rgb(200, 208, 212);
-    --bg-darker: #F1F5F9;
-    --card-bg: rgba(255, 255, 255, 0.8);
-    --card-border: rgba(0, 0, 0, 0.08);
+    --bg-main: #f3f1e9;
+    --bg-darker: #e9e8de;
+    --card-bg: rgba(255, 255, 251, 0.88);
+    --card-border: rgba(54, 66, 52, 0.13);
 
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #94A3B8;
+    --text-primary: #29332b;
+    --text-secondary: #586357;
+    --text-muted: #7b8478;
 
-    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.08);
-    --nav-bg: rgba(255, 255, 255, 0.9);
+    --accent-blue: #526c58;
+    --accent-purple: #86795e;
+    --accent-cyan: #5c755f;
+    --gradient-primary: linear-gradient(130deg, #748b73 0%, #9eaa8d 55%, #b39e78 100%);
+    --shadow-card: 0 16px 45px rgba(43, 51, 41, 0.09);
+    --nav-bg: rgba(247, 246, 239, 0.93);
 }
 
 /* ==========================================================================
@@ -235,7 +239,7 @@ img {
 
 .btn-primary:hover {
     transform: translateY(-3px);
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+    box-shadow: 0 0 30px rgba(155, 146, 120, 0.34);
 }
 
 .btn-secondary {
@@ -245,7 +249,7 @@ img {
 }
 
 .btn-secondary:hover {
-    background: rgba(59, 130, 246, 0.1);
+    background: rgba(126, 151, 130, 0.1);
     transform: translateY(-3px);
 }
 
@@ -526,7 +530,7 @@ html[lang="ar"] .hero-container {
     width: 100%;
     aspect-ratio: 1/1;
     object-fit: cover;
-    box-shadow: 0 0 40px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 40px rgba(126, 151, 130, 0.28);
     border: 4px solid var(--accent-blue);
     animation: morphProfile 8s ease-in-out infinite, floatProfile 6s ease-in-out infinite;
     position: relative;
@@ -534,7 +538,7 @@ html[lang="ar"] .hero-container {
 }
 
 html.light-theme .hero-profile-img {
-    box-shadow: 0 10px 40px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 10px 40px rgba(126, 151, 130, 0.17);
     border-color: var(--accent-purple);
 }
 
@@ -735,14 +739,14 @@ html[lang="ar"] .image-wrapper:hover .image-backdrop {
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at center, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+    background: radial-gradient(circle at center, rgba(155, 146, 120, 0.055) 0%, transparent 70%);
     opacity: 0;
     transition: var(--transition);
 }
 
 .skill-card:hover {
     transform: translateY(-10px);
-    border-color: rgba(59, 130, 246, 0.3);
+    border-color: rgba(126, 151, 130, 0.28);
     box-shadow: var(--shadow-card);
 }
 
@@ -770,12 +774,12 @@ html[lang="ar"] .image-wrapper:hover .image-backdrop {
     position: absolute;
     top: -30px;
     right: -20px;
-    background: rgba(255, 202, 40, 0.1);
-    color: #FFCA28;
+    background: rgba(198, 170, 114, 0.1);
+    color: #c6aa72;
     font-size: 0.7rem;
     padding: 4px 8px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 202, 40, 0.3);
+    border: 1px solid rgba(198, 170, 114, 0.3);
     font-family: var(--font-body);
 }
 
@@ -866,7 +870,7 @@ html[lang="ar"] .badge {
 }
 
 .project-tags span {
-    background: rgba(139, 92, 246, 0.05);
+    background: rgba(155, 146, 120, 0.055);
     border: 1px solid var(--card-border);
     padding: 6px 14px;
     border-radius: 20px;
@@ -891,7 +895,7 @@ html[lang="ar"] .badge {
 .project-card:hover {
     transform: translateY(-10px);
     box-shadow: var(--shadow-card);
-    border-color: rgba(59, 130, 246, 0.3);
+    border-color: rgba(126, 151, 130, 0.28);
 }
 
 .card-img {
@@ -1021,7 +1025,7 @@ html[lang="ar"] .timeline-content ul {
 .service-card:hover {
     transform: translateY(-5px);
     border-color: var(--accent-purple);
-    background: rgba(139, 92, 246, 0.05);
+    background: rgba(155, 146, 120, 0.055);
 }
 
 .service-card i {
@@ -1365,3 +1369,14 @@ html[lang="ar"] .form-group textarea {
         text-align: center;
     }
 }
+/* Refined links, focus states and motion polish */
+.dashboard-link{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--card-border);border-radius:999px;background:var(--card-bg);font-size:.77rem;font-weight:700;color:var(--text-primary);white-space:nowrap}.dashboard-link i{color:var(--accent-cyan)}.dashboard-link:hover{transform:translateY(-2px);border-color:var(--accent-cyan);color:var(--accent-cyan);box-shadow:0 7px 24px rgba(81,203,184,.13)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent-cyan),transparent 28%);outline-offset:3px}
+.project-card,.service-card,.skill-card,.project-showcase{transition:transform .38s cubic-bezier(.2,.75,.2,1),box-shadow .38s ease,border-color .3s ease,background-color .3s ease}
+.project-card:hover,.service-card:hover{box-shadow:var(--shadow-card)}
+.background-shapes{pointer-events:none}
+@media(max-width:768px){.dashboard-link{padding:8px 9px;font-size:.7rem;gap:5px}.nav-actions{gap:8px}.nav-actions .dashboard-link{position:absolute;right:50%;transform:translateX(50%)}html[lang="ar"] .nav-actions .dashboard-link{right:50%;left:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+/* Content visibility switches must override each section's layout display. */
+[hidden]{display:none!important}
+.project-showcase.no-image{grid-template-columns:1fr}
