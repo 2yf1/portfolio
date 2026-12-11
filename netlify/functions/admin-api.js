@@ -109,9 +109,17 @@ async function route(event) {
     const cfg = config();
     return response(200, { configured: true, supabaseUrl: cfg.url, anonKey: cfg.anon, hasAdmin: await hasAdmin(), bootstrapReady: Boolean(env('ADMIN_BOOTSTRAP_TOKEN') && env('PORTFOLIO_ADMIN_EMAIL')) });
   }
+  if (method === 'GET' && action === 'live-config') {
+    const supabaseUrl = env('SUPABASE_URL').replace(/\/$/, '');
+    const anonKey = env('SUPABASE_ANON_KEY');
+    return response(200, {
+      configured: Boolean(supabaseUrl && anonKey),
+      ...(supabaseUrl && anonKey ? { supabaseUrl, anonKey } : {})
+    });
+  }
   if (method === 'GET' && action === 'content') {
-    const rows = await supabase('/rest/v1/portfolio_content?select=content&id=eq.main&limit=1', { service: true });
-    return response(200, { content: rows?.[0]?.content || null });
+    const rows = await supabase('/rest/v1/portfolio_content?select=content,updated_at&id=eq.main&limit=1', { service: true });
+    return response(200, { content: rows?.[0]?.content || null, updatedAt: rows?.[0]?.updated_at || null });
   }
 
   const input = parseBody(event);
@@ -134,8 +142,8 @@ async function route(event) {
   if (!access) return response(403, { error: 'هذا الحساب لا يملك صلاحية لوحة التحكم.' });
 
   if (method === 'GET' && action === 'content') {
-    const rows = await supabase('/rest/v1/portfolio_content?select=content&id=eq.main&limit=1', { service: true });
-    return response(200, { content: rows?.[0]?.content || null });
+    const rows = await supabase('/rest/v1/portfolio_content?select=content,updated_at&id=eq.main&limit=1', { service: true });
+    return response(200, { content: rows?.[0]?.content || null, updatedAt: rows?.[0]?.updated_at || null });
   }
   if (method === 'PUT' && action === 'content') {
     const rows = await supabase('/rest/v1/portfolio_content?select=content&id=eq.main&limit=1', { service: true });

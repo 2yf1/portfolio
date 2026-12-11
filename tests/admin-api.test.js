@@ -49,6 +49,18 @@ test('status reports missing server configuration without exposing values', asyn
   assert.deepEqual(JSON.parse(result.body), { configured: false, hasAdmin: false, bootstrapReady: false });
 });
 
+test('live config exposes only the public Supabase URL and anon key', async () => {
+  setBaseEnv('private-service-role-secret');
+  const result = await handler(event('live-config'));
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(JSON.parse(result.body), {
+    configured: true,
+    supabaseUrl: 'https://supabase.test.invalid',
+    anonKey: 'test-publishable-key'
+  });
+  assert.equal(result.body.includes('private-service-role-secret'), false);
+});
+
 test('status accepts existing empty tables as an uninitialized first-admin state', async () => {
   setBaseEnv('non-jwt-current-secret-key-test');
   process.env.PORTFOLIO_ADMIN_EMAIL = 'owner@example.test';
@@ -83,10 +95,12 @@ test('status surfaces safe Supabase diagnostics for an upstream 404', async () =
 
 test('public content lookup sends opaque current-style key only in apikey', async () => {
   setBaseEnv('non-jwt-current-secret-key-test');
-  global.fetch = async (url, options) => { requests.push({ url: String(url), headers: options.headers }); return reply([]); };
+  global.fetch = async (url, options) => { requests.push({ url: String(url), headers: options.headers }); return reply([{ content: { headline: 'Published' }, updated_at: '2026-12-11T12:00:00.000Z' }]); };
   const result = await handler(event('content'));
   assert.equal(result.statusCode, 200);
+  assert.deepEqual(JSON.parse(result.body), { content: { headline: 'Published' }, updatedAt: '2026-12-11T12:00:00.000Z' });
   assert.equal(requests.length, 1);
+  assert.match(requests[0].url, /select=content,updated_at/);
   assert.equal(requests[0].headers.apikey, 'non-jwt-current-secret-key-test');
   assert.equal('Authorization' in requests[0].headers, false);
 });

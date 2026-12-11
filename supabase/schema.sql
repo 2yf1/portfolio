@@ -15,6 +15,20 @@ create table if not exists public.portfolio_content (
   updated_at timestamptz not null default now()
 );
 
+-- Enable instant public refreshes when the published content row changes.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (
+       SELECT 1 FROM pg_publication_tables
+       WHERE pubname = 'supabase_realtime'
+         AND schemaname = 'public'
+         AND tablename = 'portfolio_content'
+     ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.portfolio_content;
+  END IF;
+END $$;
+
 alter table public.user_permissions enable row level security;
 alter table public.portfolio_content enable row level security;
 

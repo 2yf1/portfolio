@@ -111,12 +111,128 @@ document.addEventListener('DOMContentLoaded', () => {
         observeReveals();
         document.dispatchEvent(new CustomEvent('portfolio:content-rendered'));
     }
-    renderContent();
-    // On Netlify, the published, server-managed content is the source of truth.
-    // Static previews continue to show the built-in starter content.
-    fetch('/api/admin?action=content', { cache: 'no-store' }).then(response => response.ok ? response.json() : null).then(result => {
-        if (result?.content) { data = window.PortfolioContent.merge(window.PortfolioContent.defaults, result.content); renderContent(); }
-    }).catch(() => {});
+    let contentReady = false;
+    let publishedUpdatedAt = null;
+    let refreshRequest = null;
+    let realtimeSocket = null;
+    let realtimeConfig = null;
+    let realtimeRetry = 0;
+    let realtimeHeartbeat = null;
+    let realtimeReconnect = null;
+    let fallbackRefresh = null;
+    let realtimeJoined = false;
+    let realtimeRef = 1;
+
+    function applyPublishedContent(result) {
+        if (!result?.content) return false;
+        if (result.updatedAt && result.updatedAt === publishedUpdatedAt) return false;
+        const next = window.PortfolioContent.merge(window.PortfolioContent.defaults, result.content);
+        const nextSerialized = JSON.stringify(next);
+        const currentSerialized = JSON.stringify(data);
+        publishedUpdatedAt = result.updatedAt || publishedUpdatedAt;
+        if (nextSerialized === currentSerialized) return false;
+        data = next;
+        if (contentReady) renderContent();
+        return true;
+    }
+
+    async function refreshPublishedContent(signal) {
+        if (refreshRequest) return refreshRequest;
+        refreshRequest = fetch('/api/admin?action=content', { cache: 'no-store', signal })
+            .then(response => response.ok ? response.json() : null)
+            .then(result => { if (result) applyPublishedContent(result); return result; })
+            .catch(() => null)
+            .finally(() => { refreshRequest = null; });
+        return refreshRequest;
+    }
+
+    function startFallbackRefresh() {
+        if (fallbackRefresh) return;
+        fallbackRefresh = setInterval(() => {
+            if (document.visibilityState === 'visible') refreshPublishedContent();
+        }, 20000);
+    }
+
+    function stopRealtimeTimers() {
+        clearInterval(realtimeHeartbeat); realtimeHeartbeat = null;
+        clearTimeout(realtimeReconnect); realtimeReconnect = null;
+    }
+
+    function connectRealtime(config) {
+        if (!('WebSocket' in window) || !config?.configured || !config.supabaseUrl || !config.anonKey) {
+            startFallbackRefresh();
+            return;
+        }
+        if (realtimeSocket && [WebSocket.CONNECTING, WebSocket.OPEN].includes(realtimeSocket.readyState)) return;
+        const url = new URL('/realtime/v1/websocket', config.supabaseUrl);
+        url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+        url.searchParams.set('apikey', config.anonKey);
+        url.searchParams.set('vsn', '1.0.0');
+        const socket = new WebSocket(url);
+        const topic = 'realtime:portfolio-content';
+        realtimeSocket = socket;
+        realtimeJoined = false;
+        socket.addEventListener('open', () => {
+            const ref = String(realtimeRef++);
+            socket.send(JSON.stringify({
+                topic,
+                event: 'phx_join',
+                ref,
+                payload: {
+                    config: {
+                        broadcast: { ack: false, self: false },
+                        presence: { key: '' },
+                        postgres_changes: [{ event: '*', schema: 'public', table: 'portfolio_content', filter: 'id=eq.main' }]
+                    },
+                    access_token: config.anonKey,
+                    version: '1.0.0'
+                }
+            }));
+        });
+        socket.addEventListener('message', event => {
+            let message;
+            try { message = JSON.parse(event.data); } catch { return; }
+            if (message.event === 'phx_reply' && message.payload?.status === 'ok' && !realtimeJoined) {
+                realtimeJoined = true;
+                realtimeRetry = 0;
+                clearInterval(fallbackRefresh); fallbackRefresh = null;
+                refreshPublishedContent();
+                realtimeHeartbeat = setInterval(() => {
+                    if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(realtimeRef++) }));
+                }, 25000);
+            }
+            if (message.event === 'postgres_changes' && message.topic === topic) refreshPublishedContent();
+            if (message.event === 'phx_error' || (message.event === 'phx_reply' && message.payload?.status === 'error')) socket.close();
+        });
+        socket.addEventListener('error', () => socket.close());
+        socket.addEventListener('close', () => {
+            stopRealtimeTimers();
+            realtimeJoined = false;
+            if (realtimeSocket === socket) realtimeSocket = null;
+            startFallbackRefresh();
+            if (document.visibilityState === 'visible') {
+                const delay = Math.min(30000, 1000 * (2 ** Math.min(realtimeRetry++, 5)));
+                realtimeReconnect = setTimeout(() => connectRealtime(config), delay);
+            }
+        });
+    }
+
+    async function hydratePublishedContent() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 5000);
+        try { await refreshPublishedContent(controller.signal); }
+        finally {
+            clearTimeout(timeout);
+            contentReady = true;
+            renderContent();
+            html.classList.remove('portfolio-loading');
+            document.getElementById('site-loading')?.remove();
+            fetch('/api/admin?action=live-config', { cache: 'no-store' })
+                .then(response => response.ok ? response.json() : null)
+                .then(config => { realtimeConfig = config; if (config?.configured) connectRealtime(config); })
+                .catch(startFallbackRefresh);
+        }
+    }
 
     const hamburger = document.getElementById('hamburger');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -176,8 +292,14 @@ document.addEventListener('DOMContentLoaded', () => {
     function setLanguage(language) {
         html.lang = language; html.dir = language === 'ar' ? 'rtl' : 'ltr';
         localStorage.setItem('portfolio-lang', language);
-        renderContent();
+        if (contentReady) renderContent();
     }
     setLanguage(localStorage.getItem('portfolio-lang') || 'en');
     document.getElementById('lang-toggle').addEventListener('click', () => setLanguage(html.lang === 'en' ? 'ar' : 'en'));
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        refreshPublishedContent();
+        if (realtimeConfig?.configured && !realtimeSocket) connectRealtime(realtimeConfig);
+    });
+    hydratePublishedContent();
 });
