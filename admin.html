@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#06141B">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <title>لوحة التحكم | يونس الحميري</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -14,12 +15,14 @@
     <div class="auth-card"><a class="admin-brand" href="index.html"><span class="brand-mark"><i class="fas fa-layer-group"></i></span><span><strong>مساحة التحكم</strong><small>Younes · Portfolio</small></span></a>
       <span class="eyebrow">PRIVATE WORKSPACE</span><h1 id="auth-title">تسجيل الدخول</h1><p id="auth-description">أدخل بريدك وكلمة المرور للوصول الآمن إلى لوحة التحكم.</p>
       <form id="auth-form"><label>البريد الإلكتروني<input type="email" name="email" id="auth-email" autocomplete="username" required></label><label>كلمة المرور<input type="password" name="password" id="auth-password" autocomplete="current-password" required></label><label id="bootstrap-token-field" hidden>رمز التهيئة المؤقت<input type="password" id="bootstrap-token" autocomplete="off"><small>أدخله من متغير ADMIN_BOOTSTRAP_TOKEN الذي أعددته في Netlify.</small></label><button class="admin-primary" id="auth-submit" type="submit"><i class="fas fa-lock"></i> دخول آمن</button></form>
+      <div class="auth-loading" id="auth-loading" aria-hidden="true" hidden><span class="skeleton-row"></span><span class="skeleton-row"></span><span class="skeleton-row short"></span></div>
       <div class="auth-message" id="auth-message" role="status"></div><div class="auth-security"><i class="fas fa-shield-halved"></i><span>تتم المصادقة والتحقق من الصلاحيات على الخادم، ولا تُحفظ كلمة المرور في المتصفح.</span></div>
     </div>
   </section>
   <div class="admin-shell">
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="القائمة الجانبية للوحة التحكم">
       <a class="admin-brand" href="index.html"><span class="brand-mark"><i class="fas fa-layer-group"></i></span><span><strong>مساحة التحكم</strong><small>Younes · Portfolio</small></span></a>
+      <button class="sidebar-close" id="sidebar-close" type="button" aria-label="إغلاق القائمة"><i class="fas fa-xmark"></i></button>
       <div class="sidebar-caption">إدارة الموقع</div>
       <nav class="admin-nav" aria-label="أقسام لوحة التحكم">
         <button class="admin-tab active" data-tab="overview"><i class="fas fa-chart-pie"></i> نظرة عامة</button>
@@ -37,8 +40,9 @@
       </nav>
       <div class="sidebar-bottom"><div class="saved-indicator"><span class="status-dot"></span><span id="save-state">جارٍ التحقق من الاتصال</span></div><a href="index.html" class="back-site"><i class="fas fa-arrow-up-right-from-square"></i> عرض الموقع</a></div>
     </aside>
+    <button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="إغلاق القائمة" hidden></button>
     <main class="admin-main">
-      <header class="admin-topbar"><div><span class="eyebrow">PORTFOLIO MANAGEMENT</span><h1 id="page-heading">نظرة عامة</h1></div><div class="topbar-actions"><button class="admin-icon-button" id="theme-switch" title="تغيير المظهر"><i class="fas fa-moon"></i></button><button class="admin-secondary" id="logout-button"><i class="fas fa-right-from-bracket"></i> خروج</button><button class="admin-primary" id="save-button"><i class="fas fa-check"></i> حفظ التغييرات</button></div></header>
+      <header class="admin-topbar"><div class="topbar-heading"><button class="mobile-sidebar-toggle" id="mobile-sidebar-toggle" type="button" aria-label="فتح قائمة لوحة التحكم" aria-expanded="false" aria-controls="admin-sidebar"><i class="fas fa-bars"></i></button><div><span class="eyebrow">PORTFOLIO MANAGEMENT</span><h1 id="page-heading">نظرة عامة</h1></div></div><div class="topbar-actions"><button class="admin-icon-button" id="theme-switch" title="تغيير المظهر"><i class="fas fa-moon"></i></button><button class="admin-secondary" id="logout-button"><i class="fas fa-right-from-bracket"></i> خروج</button><button class="admin-primary" id="save-button"><i class="fas fa-check"></i> حفظ التغييرات</button></div></header>
       <div id="notice" class="admin-notice" role="status" aria-live="polite"></div>
       <section id="panel-overview" class="admin-panel active">
         <div class="welcome-card"><div><span class="welcome-kicker">أهلاً بك في مساحة عملك</span><h2>موقعك، بطريقتك.</h2><p>عدّل نصوص وصور وأقسام معرض أعمالك من هنا، ثم احفظ لتظهر التغييرات على الموقع لجميع الزوار.</p><a href="index.html" class="welcome-link">زيارة الموقع <i class="fas fa-arrow-left"></i></a></div><div class="welcome-art"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><i class="fas fa-sparkles"></i></div></div>

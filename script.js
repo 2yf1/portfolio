@@ -6,8 +6,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const lang = () => html.lang === 'ar' ? 'ar' : 'en';
     const safeImage = value => /^(https:\/\/|assets\/|\.\/|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(String(value || '')) ? String(value) : '';
     const safeLink = value => /^https:\/\//i.test(String(value || '')) ? String(value) : '#';
+    function prepareImageSkeletons() {
+        document.querySelectorAll('.hero-image-wrapper img,.project-image img,.card-img img').forEach(image => {
+            const holder = image.parentElement;
+            const finish = () => holder.classList.remove('image-loading');
+            if (image.complete) finish();
+            else {
+                holder.classList.add('image-loading');
+                image.addEventListener('load', finish, { once: true });
+                image.addEventListener('error', finish, { once: true });
+            }
+        });
+    }
 
-    // Render built-in starter content first, then replace it with the public database copy on Netlify.
+    // Render published content only after its database snapshot is ready.
     function renderContent() {
         document.querySelectorAll('#year, #year-ar').forEach(el => el.textContent = new Date().getFullYear());
         const visibility = data.visibility || {};
@@ -69,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('.about').hidden = !showSection('about') || (!paragraphs.length && !stats.length);
 
         const skills = (data.skills || []).filter(skill => isVisible(skill.visible));
-        document.querySelector('.skills-grid').innerHTML = skills.map(skill => `<div class="skill-card reveal"><i class="${esc(skill.icon)}" style="color:var(--accent-blue)"></i><h3 class="theme-adaptive-text">${esc(skill.name)}${skill.learning ? ` <span class="badge"><span class="en">Learning</span><span class="ar">قيد التعلم</span></span>` : ''}</h3></div>`).join('');
+        document.querySelector('.skills-grid').innerHTML = skills.map(skill => `<div class="skill-card reveal"><i class="${esc(skill.icon)}" style="color:var(--accent-blue)"></i><h3 class="theme-adaptive-text">${bi({ en: skill.name, ar: skill.nameAr || skill.name })}${skill.learning ? ` <span class="badge"><span class="en">Learning</span><span class="ar">قيد التعلم</span></span>` : ''}</h3></div>`).join('');
         document.querySelector('.skills').hidden = !showSection('skills') || !skills.length;
         const projects = (data.projects || []).filter(project => isVisible(project.visible));
         const featured = projects.find(project => project.featured) || projects[0];
@@ -108,6 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         emailLink.textContent = data.contact.email; emailLink.href = `mailto:${data.contact.email}`;
         const socials = document.querySelectorAll('.social-links a');
         socials[0].href = safeLink(data.contact.github); socials[1].href = safeLink(data.contact.instagram); socials[2].href = safeLink(data.contact.whatsapp);
+        prepareImageSkeletons();
         observeReveals();
         document.dispatchEvent(new CustomEvent('portfolio:content-rendered'));
     }
@@ -225,8 +238,12 @@ document.addEventListener('DOMContentLoaded', () => {
             clearTimeout(timeout);
             contentReady = true;
             renderContent();
+            const skeleton = document.getElementById('site-loading');
             html.classList.remove('portfolio-loading');
-            document.getElementById('site-loading')?.remove();
+            if (skeleton) {
+                skeleton.classList.add('site-loading-leaving');
+                setTimeout(() => skeleton.remove(), 240);
+            }
             fetch('/api/admin?action=live-config', { cache: 'no-store' })
                 .then(response => response.ok ? response.json() : null)
                 .then(config => { realtimeConfig = config; if (config?.configured) connectRealtime(config); })

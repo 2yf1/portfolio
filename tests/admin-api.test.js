@@ -3,12 +3,12 @@ const assert = require('node:assert/strict');
 const { handler } = require('../netlify/functions/admin-api');
 
 const originalEnv = {};
-const envNames = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'PORTFOLIO_ADMIN_EMAIL', 'ADMIN_BOOTSTRAP_TOKEN'];
+const envNames = ['SUPABASE_URL', 'SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'PORTFOLIO_ADMIN_EMAIL', 'ADMIN_BOOTSTRAP_TOKEN', 'GOOGLE_TRANSLATE_API_KEY'];
 let originalFetch;
 let originalConsoleError;
 let requests;
 function reply(payload, status = 200) {
-  return { ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(payload) };
+  return { ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(payload), json: async () => payload };
 }
 function event(action, { method = 'GET', body, authorization } = {}) {
   return {
@@ -59,6 +59,57 @@ test('live config exposes only the public Supabase URL and anon key', async () =
     anonKey: 'test-publishable-key'
   });
   assert.equal(result.body.includes('private-service-role-secret'), false);
+});
+
+test('admin translation uses the server-side provider key and keeps it out of the response', async () => {
+  setBaseEnv('private-service-role-secret');
+  process.env.GOOGLE_TRANSLATE_API_KEY = 'private-google-translate-key';
+  global.fetch = async (url, options) => {
+    const target = String(url);
+    requests.push({ url: target, options });
+    if (target.endsWith('/auth/v1/user')) return reply({ id: 'admin-user', email: 'owner@example.test' });
+    if (target.includes('/rest/v1/user_permissions?')) return reply([{ user_id: 'admin-user', role: 'admin', permissions: [] }]);
+    if (target.startsWith('https://translation.googleapis.com/')) return reply({ data: { translations: [{ translatedText: 'Hello &amp; welcome' }] } });
+    throw new Error(`Unexpected request ${target}`);
+  };
+  const result = await handler(event('translate', { method: 'POST', authorization: 'admin-session', body: { section: 'about', text: 'مرحباً بك' } }));
+  assert.equal(result.statusCode, 200);
+  assert.deepEqual(JSON.parse(result.body), { translation: 'Hello & welcome' });
+  assert.equal(requests.length, 3);
+  assert.match(requests[2].url, /key=private-google-translate-key/);
+  assert.deepEqual(JSON.parse(requests[2].options.body), { q: 'مرحباً بك', source: 'ar', target: 'en', format: 'text' });
+  assert.equal(result.body.includes('private-google-translate-key'), false);
+  assert.equal(result.body.includes('private-service-role-secret'), false);
+});
+
+test('translation reports the missing server-side key without calling a provider', async () => {
+  setBaseEnv('private-service-role-secret');
+  global.fetch = async url => {
+    const target = String(url);
+    requests.push(target);
+    if (target.endsWith('/auth/v1/user')) return reply({ id: 'admin-user', email: 'owner@example.test' });
+    if (target.includes('/rest/v1/user_permissions?')) return reply([{ user_id: 'admin-user', role: 'admin', permissions: [] }]);
+    throw new Error('Translation provider must not be called without its API key.');
+  };
+  const result = await handler(event('translate', { method: 'POST', authorization: 'admin-session', body: { section: 'about', text: 'نص عربي' } }));
+  assert.equal(result.statusCode, 503);
+  assert.match(JSON.parse(result.body).error, /GOOGLE_TRANSLATE_API_KEY/);
+  assert.equal(requests.length, 2);
+});
+
+test('translation requires an allowed section and leaves Google uncalled without permission', async () => {
+  setBaseEnv('private-service-role-secret');
+  process.env.GOOGLE_TRANSLATE_API_KEY = 'private-google-translate-key';
+  global.fetch = async url => {
+    const target = String(url);
+    requests.push(target);
+    if (target.endsWith('/auth/v1/user')) return reply({ id: 'editor-user', email: 'editor@example.test' });
+    if (target.includes('/rest/v1/user_permissions?')) return reply([{ user_id: 'editor-user', role: 'editor', permissions: ['about'] }]);
+    throw new Error('Translation provider must not be called for a forbidden section.');
+  };
+  const result = await handler(event('translate', { method: 'POST', authorization: 'editor-session', body: { section: 'projects', text: 'نص عربي' } }));
+  assert.equal(result.statusCode, 403);
+  assert.equal(requests.length, 2);
 });
 
 test('status accepts existing empty tables as an uninitialized first-admin state', async () => {

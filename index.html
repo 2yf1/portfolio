@@ -7,6 +7,7 @@
     <title>Younes Al-Himyari | Portfolio</title>
     <meta name="description" content="Portfolio of Younes Al-Himyari, Flutter Developer & Backend API Developer.">
     <meta name="theme-color" content="#06141B">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,8 +25,14 @@
 
 <body>
     <div id="site-loading" class="site-loading" role="status" aria-live="polite">
-        <span class="site-loading-mark" aria-hidden="true"></span>
-        <span class="en">Loading portfolio…</span><span class="ar">جارٍ تحميل الموقع…</span>
+        <span class="sr-only en">Loading portfolio content</span><span class="sr-only ar">جارٍ تحميل محتوى الموقع</span>
+        <div class="skeleton-layout" aria-hidden="true">
+            <div class="skeleton-nav"><span class="skeleton-block skeleton-brand"></span><div class="skeleton-nav-links"><i class="skeleton-block"></i><i class="skeleton-block"></i><i class="skeleton-block"></i><i class="skeleton-block"></i></div><span class="skeleton-block skeleton-toggle"></span></div>
+            <section class="skeleton-hero"><div class="skeleton-copy"><i class="skeleton-block skeleton-kicker"></i><i class="skeleton-block skeleton-heading"></i><i class="skeleton-block skeleton-heading short"></i><i class="skeleton-block skeleton-line"></i><i class="skeleton-block skeleton-line"></i><i class="skeleton-block skeleton-line medium"></i><div class="skeleton-actions"><i class="skeleton-block"></i><i class="skeleton-block"></i></div></div><i class="skeleton-block skeleton-profile"></i></section>
+            <section class="skeleton-section"><div class="skeleton-section-heading"><i class="skeleton-block skeleton-heading short"></i><i class="skeleton-block skeleton-line medium"></i></div><div class="skeleton-about"><i class="skeleton-block skeleton-about-copy"></i><i class="skeleton-block skeleton-about-stats"></i></div></section>
+            <section class="skeleton-section"><div class="skeleton-section-heading"><i class="skeleton-block skeleton-heading short"></i><i class="skeleton-block skeleton-line medium"></i></div><div class="skeleton-cards"><article class="skeleton-card"><i class="skeleton-block skeleton-card-image"></i><div class="skeleton-card-body"><i class="skeleton-block skeleton-line"></i><i class="skeleton-block skeleton-line medium"></i><i class="skeleton-block skeleton-line short"></i></div></article><article class="skeleton-card"><i class="skeleton-block skeleton-card-image"></i><div class="skeleton-card-body"><i class="skeleton-block skeleton-line"></i><i class="skeleton-block skeleton-line medium"></i><i class="skeleton-block skeleton-line short"></i></div></article><article class="skeleton-card"><i class="skeleton-block skeleton-card-image"></i><div class="skeleton-card-body"><i class="skeleton-block skeleton-line"></i><i class="skeleton-block skeleton-line medium"></i><i class="skeleton-block skeleton-line short"></i></div></article></div></section>
+            <section class="skeleton-section"><div class="skeleton-section-heading"><i class="skeleton-block skeleton-heading short"></i><i class="skeleton-block skeleton-line medium"></i></div><div class="skeleton-mini-cards"><i class="skeleton-block"></i><i class="skeleton-block"></i><i class="skeleton-block"></i></div></section>
+        </div>
     </div>
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
@@ -405,14 +412,14 @@
                     </div>
 
                     <div class="social-links">
-                        <a href="https://github.com/2yf1" target="_blank" class="social-icon" aria-label="GitHub"><i
+                        <a href="https://github.com/2yf1" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="GitHub"><i
                                 class="fab fa-github theme-adaptive-text"></i></a>
-                        <a href="https://www.instagram.com/2yf1_" target="_blank" class="social-icon"
+                        <a href="https://www.instagram.com/2yf1_" target="_blank" rel="noopener noreferrer" class="social-icon"
                             aria-label="Instagram">
                             <i class="fab fa-instagram"></i>
                         </a>
 
-                        <a href="https://wa.me/967777695215" target="_blank" class="social-icon" aria-label="WhatsApp">
+                        <a href="https://wa.me/967777695215" target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="WhatsApp">
                             <i class="fab fa-whatsapp"></i>
                         </a>
 

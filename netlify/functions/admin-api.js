@@ -141,6 +141,33 @@ async function route(event) {
   }
   if (!access) return response(403, { error: 'هذا الحساب لا يملك صلاحية لوحة التحكم.' });
 
+  if (method === 'POST' && action === 'translate') {
+    const section = String(input.section || '');
+    const allowed = new Set(sanitizePermissions(access.permissions));
+    if (access.role !== 'admin' && !allowed.has(section)) return response(403, { error: 'ليس لديك صلاحية ترجمة هذا القسم.' });
+    const text = String(input.text || '').trim();
+    if (!text) return response(400, { error: 'أدخل نصاً عربياً لترجمته.' });
+    if (text.length > 4500) return response(413, { error: 'قسّم النص إلى مقاطع أقصر من 4500 حرف.' });
+    const apiKey = env('GOOGLE_TRANSLATE_API_KEY');
+    if (!apiKey) return response(503, { error: 'الترجمة التلقائية غير مفعّلة بعد. أضف GOOGLE_TRANSLATE_API_KEY في إعدادات Netlify.' });
+    let providerResult;
+    try {
+      const translated = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ q: text, source: 'ar', target: 'en', format: 'text' })
+      });
+      if (!translated.ok) return response(502, { error: 'تعذرت خدمة الترجمة حالياً. حاول مجدداً بعد قليل.' });
+      providerResult = await translated.json();
+    } catch {
+      return response(502, { error: 'تعذر الاتصال بخدمة الترجمة حالياً.' });
+    }
+    let output = String(providerResult?.data?.translations?.[0]?.translatedText || '').trim();
+    if (!output) return response(502, { error: 'لم تُرجع خدمة الترجمة نصاً صالحاً.' });
+    output = output.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/gi, "'");
+    return response(200, { translation: output });
+  }
+
   if (method === 'GET' && action === 'content') {
     const rows = await supabase('/rest/v1/portfolio_content?select=content,updated_at&id=eq.main&limit=1', { service: true });
     return response(200, { content: rows?.[0]?.content || null, updatedAt: rows?.[0]?.updated_at || null });

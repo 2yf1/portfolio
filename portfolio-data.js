@@ -22,14 +22,14 @@
       ]
     },
     skills: [
-      { name: 'Flutter', icon: 'fa-solid fa-mobile-screen', visible: true },
-      { name: 'Dart', icon: 'fa-solid fa-code', visible: true },
-      { name: 'PHP', icon: 'fa-brands fa-php', visible: true },
-      { name: 'MySQL', icon: 'fa-solid fa-database', visible: true },
-      { name: 'REST APIs', icon: 'fa-solid fa-network-wired', visible: true },
-      { name: 'UI/UX Design', icon: 'fa-solid fa-pen-nib', visible: true },
-      { name: 'Git & GitHub', icon: 'fa-brands fa-github', visible: true },
-      { name: 'Firebase', icon: 'fa-solid fa-fire', learning: true, visible: true }
+      { name: 'Flutter', nameAr: '', icon: 'fa-solid fa-mobile-screen', visible: true },
+      { name: 'Dart', nameAr: '', icon: 'fa-solid fa-code', visible: true },
+      { name: 'PHP', nameAr: '', icon: 'fa-brands fa-php', visible: true },
+      { name: 'MySQL', nameAr: '', icon: 'fa-solid fa-database', visible: true },
+      { name: 'REST APIs', nameAr: '', icon: 'fa-solid fa-network-wired', visible: true },
+      { name: 'UI/UX Design', nameAr: '', icon: 'fa-solid fa-pen-nib', visible: true },
+      { name: 'Git & GitHub', nameAr: '', icon: 'fa-brands fa-github', visible: true },
+      { name: 'Firebase', nameAr: '', icon: 'fa-solid fa-fire', learning: true, visible: true }
     ],
     projects: [
       { featured: true, title: { en: 'Beniath Project', ar: 'مشروع بنيان' }, description: { en: 'A full-featured e-commerce platform focused on building materials and furniture. It is a complete real-world system combining a Flutter frontend with a PHP backend and database integration.', ar: 'منصة تجارة إلكترونية متكاملة تركز على مواد البناء والأثاث. نظام حقيقي متكامل يجمع بين واجهة أمامية بفلاتر وواجهة خلفية بـ PHP وتكامل مع قاعدة البيانات.' }, image: 'assets/project_beniath.png', tags: 'Flutter, PHP, MySQL, Maps, REST API', features: { en: 'Product display system|Buying and selling functionality|Order management system|Payment integration|Delivery tracking with map system|Chat system between users|Admin panel for managing products & orders', ar: 'نظام عرض المنتجات|وظائف البيع والشراء|نظام إدارة الطلبات|تكامل بوابات الدفع|تتبع التوصيل باستخدام الخرائط|نظام محادثة بين المستخدمين|لوحة تحكم لإدارة المنتجات والطلبات' }, visible: true, titleVisible: true, imageVisible: true, descriptionVisible: true, tagsVisible: true, featuresVisible: true },
