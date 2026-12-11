@@ -1,4 +1,4 @@
-/* Shared starter content for the portfolio and its local dashboard. */
+/* Public starter content and merge helpers; the database is authoritative on Netlify. */
 (() => {
   const starter = {
     profile: {

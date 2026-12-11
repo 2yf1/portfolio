@@ -29,3 +29,8 @@ create policy "published portfolio is readable"
 revoke all on public.user_permissions from anon, authenticated;
 revoke all on public.portfolio_content from anon, authenticated;
 grant select on public.portfolio_content to anon, authenticated;
+
+-- The server-side function uses the service role for its protected API calls.
+-- These grants are idempotent and do not grant writes to client-facing roles.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.user_permissions, public.portfolio_content to service_role;
