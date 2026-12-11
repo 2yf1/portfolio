@@ -2,21 +2,21 @@
    CSS Variables & Tokens
    ========================================================================== */
 :root {
-    /* Midnight ink with jade and soft lilac accents */
-    --bg-main: #0c1220;
-    --bg-darker: #080d18;
-    --card-bg: rgba(20, 31, 48, 0.76);
-    --card-border: rgba(189, 212, 229, 0.11);
+    /* Quiet evergreen, soft sage and warm stone */
+    --bg-main: #171b18;
+    --bg-darker: #111512;
+    --card-bg: rgba(35, 42, 36, 0.82);
+    --card-border: rgba(222, 226, 214, 0.11);
 
-    --text-primary: #f4f7fb;
-    --text-secondary: #a9b8c8;
-    --text-muted: #718296;
+    --text-primary: #f0f1e9;
+    --text-secondary: #b9c0b4;
+    --text-muted: #929a8e;
 
-    --accent-blue: #73a9ff;
-    --accent-purple: #b19af8;
-    --accent-cyan: #71d9c7;
+    --accent-blue: #a9b9a6;
+    --accent-purple: #c0b39b;
+    --accent-cyan: #b4c3a8;
 
-    --gradient-primary: linear-gradient(130deg, #51cbb8 0%, #75a9ff 55%, #a987ef 100%);
+    --gradient-primary: linear-gradient(130deg, #7e9782 0%, #aab99d 55%, #c6b48f 100%);
     --gradient-secondary: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
 
     /* Typography */
@@ -30,7 +30,7 @@
 
     /* Effects */
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+    --shadow-glow: 0 0 22px rgba(159, 177, 145, 0.24);
     --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.5);
     --glass-blur: blur(12px);
 
@@ -40,21 +40,21 @@
 
 /* Light Theme Overrides */
 html.light-theme {
-    --bg-main: #f2f5f3;
-    --bg-darker: #e8eeeb;
-    --card-bg: rgba(255, 255, 255, 0.82);
-    --card-border: rgba(31, 68, 76, 0.12);
+    --bg-main: #f3f1e9;
+    --bg-darker: #e9e8de;
+    --card-bg: rgba(255, 255, 251, 0.88);
+    --card-border: rgba(54, 66, 52, 0.13);
 
-    --text-primary: #172a35;
-    --text-secondary: #536873;
-    --text-muted: #7d9097;
+    --text-primary: #29332b;
+    --text-secondary: #586357;
+    --text-muted: #7b8478;
 
-    --accent-blue: #3976ca;
-    --accent-purple: #7657c7;
-    --accent-cyan: #168b7b;
-    --gradient-primary: linear-gradient(130deg, #168b7b 0%, #3976ca 55%, #7657c7 100%);
-    --shadow-card: 0 16px 45px rgba(24, 57, 66, 0.09);
-    --nav-bg: rgba(246, 249, 247, 0.9);
+    --accent-blue: #526c58;
+    --accent-purple: #86795e;
+    --accent-cyan: #5c755f;
+    --gradient-primary: linear-gradient(130deg, #748b73 0%, #9eaa8d 55%, #b39e78 100%);
+    --shadow-card: 0 16px 45px rgba(43, 51, 41, 0.09);
+    --nav-bg: rgba(247, 246, 239, 0.93);
 }
 
 /* ==========================================================================
@@ -239,7 +239,7 @@ img {
 
 .btn-primary:hover {
     transform: translateY(-3px);
-    box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+    box-shadow: 0 0 30px rgba(155, 146, 120, 0.34);
 }
 
 .btn-secondary {
@@ -249,7 +249,7 @@ img {
 }
 
 .btn-secondary:hover {
-    background: rgba(59, 130, 246, 0.1);
+    background: rgba(126, 151, 130, 0.1);
     transform: translateY(-3px);
 }
 
@@ -530,7 +530,7 @@ html[lang="ar"] .hero-container {
     width: 100%;
     aspect-ratio: 1/1;
     object-fit: cover;
-    box-shadow: 0 0 40px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 0 40px rgba(126, 151, 130, 0.28);
     border: 4px solid var(--accent-blue);
     animation: morphProfile 8s ease-in-out infinite, floatProfile 6s ease-in-out infinite;
     position: relative;
@@ -538,7 +538,7 @@ html[lang="ar"] .hero-container {
 }
 
 html.light-theme .hero-profile-img {
-    box-shadow: 0 10px 40px rgba(59, 130, 246, 0.2);
+    box-shadow: 0 10px 40px rgba(126, 151, 130, 0.17);
     border-color: var(--accent-purple);
 }
 
@@ -739,14 +739,14 @@ html[lang="ar"] .image-wrapper:hover .image-backdrop {
     left: 0;
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at center, rgba(139, 92, 246, 0.05) 0%, transparent 70%);
+    background: radial-gradient(circle at center, rgba(155, 146, 120, 0.055) 0%, transparent 70%);
     opacity: 0;
     transition: var(--transition);
 }
 
 .skill-card:hover {
     transform: translateY(-10px);
-    border-color: rgba(59, 130, 246, 0.3);
+    border-color: rgba(126, 151, 130, 0.28);
     box-shadow: var(--shadow-card);
 }
 
@@ -774,12 +774,12 @@ html[lang="ar"] .image-wrapper:hover .image-backdrop {
     position: absolute;
     top: -30px;
     right: -20px;
-    background: rgba(255, 202, 40, 0.1);
-    color: #FFCA28;
+    background: rgba(198, 170, 114, 0.1);
+    color: #c6aa72;
     font-size: 0.7rem;
     padding: 4px 8px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 202, 40, 0.3);
+    border: 1px solid rgba(198, 170, 114, 0.3);
     font-family: var(--font-body);
 }
 
@@ -870,7 +870,7 @@ html[lang="ar"] .badge {
 }
 
 .project-tags span {
-    background: rgba(139, 92, 246, 0.05);
+    background: rgba(155, 146, 120, 0.055);
     border: 1px solid var(--card-border);
     padding: 6px 14px;
     border-radius: 20px;
@@ -895,7 +895,7 @@ html[lang="ar"] .badge {
 .project-card:hover {
     transform: translateY(-10px);
     box-shadow: var(--shadow-card);
-    border-color: rgba(59, 130, 246, 0.3);
+    border-color: rgba(126, 151, 130, 0.28);
 }
 
 .card-img {
@@ -1025,7 +1025,7 @@ html[lang="ar"] .timeline-content ul {
 .service-card:hover {
     transform: translateY(-5px);
     border-color: var(--accent-purple);
-    background: rgba(139, 92, 246, 0.05);
+    background: rgba(155, 146, 120, 0.055);
 }
 
 .service-card i {

@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const html = document.documentElement;
-    const data = window.PortfolioContent.read();
+    let data = window.PortfolioContent.read();
     const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
     const bi = value => `<span class="en">${esc(value?.en || '')}</span><span class="ar">${esc(value?.ar || '')}</span>`;
     const lang = () => html.lang === 'ar' ? 'ar' : 'en';
@@ -56,6 +56,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.dispatchEvent(new CustomEvent('portfolio:content-rendered'));
     }
     renderContent();
+    // On Netlify, the published, server-managed content is the source of truth.
+    // Static previews continue to show the built-in starter content.
+    fetch('/api/admin?action=content', { cache: 'no-store' }).then(response => response.ok ? response.json() : null).then(result => {
+        if (result?.content) { data = window.PortfolioContent.merge(window.PortfolioContent.defaults, result.content); renderContent(); }
+    }).catch(() => {});
 
     const hamburger = document.getElementById('hamburger');
     const mobileMenu = document.getElementById('mobile-menu');

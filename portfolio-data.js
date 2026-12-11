@@ -19,14 +19,14 @@
       ]
     },
     skills: [
-      { name: 'Flutter', icon: 'fa-solid fa-mobile-screen', color: '#42A5F5' },
-      { name: 'Dart', icon: 'fa-solid fa-code', color: '#0175C2' },
-      { name: 'PHP', icon: 'fa-brands fa-php', color: '#777BB4' },
-      { name: 'MySQL', icon: 'fa-solid fa-database', color: '#4479A1' },
-      { name: 'REST APIs', icon: 'fa-solid fa-network-wired', color: '#10B981' },
-      { name: 'UI/UX Design', icon: 'fa-solid fa-pen-nib', color: '#F43F5E' },
-      { name: 'Git & GitHub', icon: 'fa-brands fa-github', color: '#94A3B8' },
-      { name: 'Firebase', icon: 'fa-solid fa-fire', color: '#FFCA28', learning: true }
+      { name: 'Flutter', icon: 'fa-solid fa-mobile-screen', color: '#a6b9a7' },
+      { name: 'Dart', icon: 'fa-solid fa-code', color: '#91aaa9' },
+      { name: 'PHP', icon: 'fa-brands fa-php', color: '#aaa2b2' },
+      { name: 'MySQL', icon: 'fa-solid fa-database', color: '#9eafb1' },
+      { name: 'REST APIs', icon: 'fa-solid fa-network-wired', color: '#9fb69d' },
+      { name: 'UI/UX Design', icon: 'fa-solid fa-pen-nib', color: '#c0a6a0' },
+      { name: 'Git & GitHub', icon: 'fa-brands fa-github', color: '#aeb8aa' },
+      { name: 'Firebase', icon: 'fa-solid fa-fire', color: '#c6aa72', learning: true }
     ],
     projects: [
       { featured: true, title: { en: 'Beniath Project', ar: 'مشروع بنيان' }, description: { en: 'A full-featured e-commerce platform focused on building materials and furniture. It is a complete real-world system combining a Flutter frontend with a PHP backend and database integration.', ar: 'منصة تجارة إلكترونية متكاملة تركز على مواد البناء والأثاث. نظام حقيقي متكامل يجمع بين واجهة أمامية بفلاتر وواجهة خلفية بـ PHP وتكامل مع قاعدة البيانات.' }, image: 'assets/project_beniath.png', tags: 'Flutter, PHP, MySQL, Maps, REST API', features: { en: 'Product display system|Buying and selling functionality|Order management system|Payment integration|Delivery tracking with map system|Chat system between users|Admin panel for managing products & orders', ar: 'نظام عرض المنتجات|وظائف البيع والشراء|نظام إدارة الطلبات|تكامل بوابات الدفع|تتبع التوصيل باستخدام الخرائط|نظام محادثة بين المستخدمين|لوحة تحكم لإدارة المنتجات والطلبات' } },

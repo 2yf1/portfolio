@@ -1,9 +1,16 @@
 document.addEventListener('DOMContentLoaded', () => {
   const store = window.PortfolioContent;
-  let draft = store.read();
+  let draft = structuredClone(store.defaults);
   let currentTab = 'overview';
   let selectedIndex = 0;
-  const titles = { overview: 'نظرة عامة', profile: 'الملف الشخصي', labels: 'العناوين والأزرار', about: 'نبذة عني', projects: 'إدارة المشاريع', skills: 'إدارة المهارات', experience: 'إدارة الخبرات', services: 'إدارة الخدمات', contact: 'بيانات التواصل' };
+  let authSession = null;
+  let accessProfile = null;
+  let publicConfig = null;
+  let bootstrapMode = false;
+  const API_URL = '/api/admin';
+  const permissionLabels = { profile: 'الملف الشخصي', labels: 'العناوين', about: 'نبذة عني', projects: 'المشاريع', skills: 'المهارات', experience: 'الخبرات', services: 'الخدمات', objective: 'الهدف المهني', contact: 'التواصل' };
+  const sectionPermissions = ['profile', 'labels', 'about', 'projects', 'skills', 'experience', 'services', 'objective', 'contact'];
+  const titles = { overview: 'نظرة عامة', profile: 'الملف الشخصي', labels: 'العناوين والأزرار', about: 'نبذة عني', projects: 'إدارة المشاريع', skills: 'إدارة المهارات', experience: 'إدارة الخبرات', services: 'إدارة الخدمات', objective: 'الهدف المهني', contact: 'بيانات التواصل', users: 'المستخدمون والصلاحيات' };
   const collections = {
     projects: { heading: 'المشاريع', path: 'projects', fields: [
       { label: 'اسم المشروع — English', path: 'title.en', type: 'text' }, { label: 'اسم المشروع — العربية', path: 'title.ar', type: 'text' },
@@ -52,6 +59,10 @@ document.addEventListener('DOMContentLoaded', () => {
     { label: 'قيمة المعلومة الثانية', path: 'about.stats.1.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.1.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.1.ar', type: 'text' },
     { label: 'قيمة المعلومة الثالثة', path: 'about.stats.2.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.2.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.2.ar', type: 'text' }
   ];
+  const objectiveFields = [
+    { label: 'الهدف المهني — English', path: 'objective.en', type: 'textarea', full: true },
+    { label: 'الهدف المهني — العربية', path: 'objective.ar', type: 'textarea', full: true }
+  ];
   const contactFields = [
     { label: 'البريد الإلكتروني', path: 'contact.email', type: 'email' }, { label: 'رابط GitHub', path: 'contact.github', type: 'url' },
     { label: 'رابط Instagram', path: 'contact.instagram', type: 'url' }, { label: 'رابط WhatsApp', path: 'contact.whatsapp', type: 'url' },
@@ -60,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const byId = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   const getPath = (object, path) => path.split('.').reduce((value, key) => value?.[key], object);
+  const canEdit = tab => accessProfile?.role === 'admin' || (tab !== 'users' && (accessProfile?.permissions || []).includes(tab));
   function setPath(object, path, value) {
     const keys = path.split('.'); let target = object;
     keys.slice(0, -1).forEach(key => { if (target[key] === undefined) target[key] = /^\d+$/.test(keys[keys.indexOf(key) + 1]) ? [] : {}; target = target[key]; });
@@ -70,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(notify.timer); notify.timer = setTimeout(() => box.classList.remove('show'), 3500);
   }
   function setUnsaved() { byId('save-state').textContent = 'توجد تغييرات غير محفوظة'; byId('save-state').previousElementSibling.style.background = '#f0b85e'; }
-  function markSaved() { byId('save-state').textContent = 'التغييرات محفوظة محلياً'; byId('save-state').previousElementSibling.style.background = ''; }
+  function markSaved() { byId('save-state').textContent = 'محفوظة على الخادم'; byId('save-state').previousElementSibling.style.background = ''; }
   function itemName(tab, item) {
     if (tab === 'projects') return item.title?.ar || item.title?.en || 'مشروع جديد';
     if (tab === 'experience') return item.role?.ar || item.role?.en || 'خبرة جديدة';
@@ -78,8 +90,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return item.name || 'مهارة جديدة';
   }
   function currentObject() {
-    if (currentTab === 'profile' || currentTab === 'labels' || currentTab === 'about' || currentTab === 'contact') return draft;
-    return draft[collections[currentTab].path][selectedIndex];
+    if (currentTab === 'profile' || currentTab === 'labels' || currentTab === 'about' || currentTab === 'objective' || currentTab === 'contact') return draft;
+    return collections[currentTab] ? draft[collections[currentTab].path][selectedIndex] : draft;
   }
   function fieldMarkup(field) {
     if (field.type === 'tip') return `<div class="editor-tip"><i class="fas fa-circle-info"></i> ${escapeHtml(field.text)}</div>`;
@@ -95,8 +107,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<div class="field${full}"><label>${escapeHtml(field.label)}</label>${control}${field.type === 'lines' ? '<span class="hint">سيظهر كل سطر كعنصر مستقل في الموقع.</span>' : ''}</div>`;
   }
   function renderForm() {
-    const fields = currentTab === 'profile' ? profileFields : currentTab === 'labels' ? labelFields : currentTab === 'about' ? aboutFields : currentTab === 'contact' ? contactFields : collections[currentTab].fields;
-    byId('form-heading').textContent = currentTab === 'profile' ? 'معلومات التعريف والصورة' : currentTab === 'labels' ? 'عناوين الأقسام والواجهة' : currentTab === 'about' ? 'النصوص والتفاصيل' : currentTab === 'contact' ? 'روابط ووسائل التواصل' : itemName(currentTab, currentObject());
+    const fields = currentTab === 'profile' ? profileFields : currentTab === 'labels' ? labelFields : currentTab === 'about' ? aboutFields : currentTab === 'objective' ? objectiveFields : currentTab === 'contact' ? contactFields : collections[currentTab].fields;
+    byId('form-heading').textContent = currentTab === 'profile' ? 'معلومات التعريف والصورة' : currentTab === 'labels' ? 'عناوين الأقسام والواجهة' : currentTab === 'about' ? 'النصوص والتفاصيل' : currentTab === 'objective' ? 'الهدف المهني' : currentTab === 'contact' ? 'روابط ووسائل التواصل' : itemName(currentTab, currentObject());
     byId('form-kicker').textContent = currentTab === 'profile' ? 'معلومات الواجهة الرئيسية' : currentTab === 'labels' ? 'حرّر النصوص الظاهرة في القوائم والعناوين' : 'يمكنك تعديل جميع الحقول';
     byId('editor-form').innerHTML = fields.map(fieldMarkup).join('');
     byId('delete-item').hidden = !collections[currentTab];
@@ -109,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
     byId('editor-form').querySelectorAll('input[type=color]').forEach(input => input.addEventListener('input', setUnsaved));
   }
   function updateDraft() {
-    if (currentTab === 'overview') return;
+    if (currentTab === 'overview' || currentTab === 'users') return;
     byId('editor-form').querySelectorAll('[data-path]').forEach(input => {
       let value = input.type === 'checkbox' ? input.checked : input.value;
       if (input.tagName === 'TEXTAREA' && input.closest('.field').querySelector('.hint')?.textContent.includes('كل سطر')) value = input.value.split('\n').map(s => s.trim()).filter(Boolean).join('|');
@@ -125,15 +137,19 @@ document.addEventListener('DOMContentLoaded', () => {
     byId('item-list').querySelectorAll('.item-choice').forEach(button => button.addEventListener('click', () => { updateDraft(); selectedIndex = Number(button.dataset.index); renderForm(); renderItemList(); }));
   }
   function renderTab(tab) {
+    if (tab !== 'overview' && tab !== 'users' && !canEdit(tab)) { notify('ليس لديك صلاحية الوصول إلى هذا القسم.', true); return; }
+    updateDraft();
     currentTab = tab;
     document.querySelectorAll('.admin-tab').forEach(button => button.classList.toggle('active', button.dataset.tab === tab));
     byId('page-heading').textContent = titles[tab];
     byId('panel-overview').classList.toggle('active', tab === 'overview');
-    byId('panel-editor').classList.toggle('active', tab !== 'overview');
+    byId('panel-editor').classList.toggle('active', tab !== 'overview' && tab !== 'users');
+    byId('panel-users').classList.toggle('active', tab === 'users');
     byId('items-column').hidden = !collections[tab];
     byId('add-item').hidden = !collections[tab];
     if (collections[tab]) { selectedIndex = Math.min(selectedIndex, Math.max(0, draft[collections[tab].path].length - 1)); renderItemList(); }
-    if (tab !== 'overview') renderForm();
+    if (tab !== 'overview' && tab !== 'users') renderForm();
+    if (tab === 'users') loadUsers();
   }
   async function handleImage(event) {
     const file = event.target.files?.[0]; if (!file) return;
@@ -159,10 +175,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!confirm(`هل تريد حذف «${itemName(currentTab, items[selectedIndex])}»؟`)) return;
     items.splice(selectedIndex, 1); selectedIndex = Math.max(0, selectedIndex - 1); renderItemList(); renderForm(); setUnsaved();
   });
-  byId('save-button').addEventListener('click', () => {
+  byId('save-button').addEventListener('click', async () => {
     updateDraft();
-    try { store.write(draft); markSaved(); notify('تم حفظ التغييرات بنجاح. افتح الموقع في هذا المتصفح لمعاينتها.'); refreshCounts(); }
-    catch (error) { console.error(error); notify('تعذر الحفظ. قد تكون مساحة التخزين ممتلئة بسبب الصور؛ استخدم صوراً أصغر.', true); }
+    try { await api('content', 'PUT', { content: draft }); store.write(draft); markSaved(); notify('تم حفظ المحتوى على الخادم ونشره للموقع.'); refreshCounts(); }
+    catch (error) { console.error(error); notify(error.message || 'تعذر الحفظ على الخادم.', true); }
   });
   function refreshCounts() { byId('count-projects').textContent = draft.projects.length; byId('count-skills').textContent = draft.skills.length; byId('count-services').textContent = draft.services.length; }
   byId('export-button').addEventListener('click', () => {
@@ -177,13 +193,145 @@ document.addEventListener('DOMContentLoaded', () => {
     importFile.value = '';
   });
   byId('reset-button').addEventListener('click', () => {
-    if (!confirm('ستُستبدل البيانات المحفوظة بمحتوى البداية. هل تريد المتابعة؟')) return;
-    draft = structuredClone(store.defaults); selectedIndex = 0; renderTab('overview'); setUnsaved();
-    try { store.write(draft); markSaved(); refreshCounts(); notify('تمت استعادة محتوى البداية.'); } catch (error) { notify('تعذر استعادة البيانات.', true); }
+    if (!confirm('سيُستبدل محتوى الموقع بمحتوى البداية عند الحفظ. هل تريد المتابعة؟')) return;
+    draft = structuredClone(store.defaults); selectedIndex = 0; renderTab('overview'); setUnsaved(); refreshCounts();
+    notify('تم تحميل محتوى البداية. اضغط «حفظ التغييرات» لنشره.');
   });
+  function messageAuth(text, error = true) {
+    const node = byId('auth-message'); node.textContent = text; node.classList.toggle('show', Boolean(text)); node.style.background = error ? '' : 'rgba(111,148,113,.13)'; node.style.color = error ? '' : 'var(--accent-cyan)';
+  }
+  function saveSession(session) {
+    authSession = { ...session, expires_at: Number(session.expires_at) || Date.now() + Number(session.expires_in || 3600) * 1000 };
+    sessionStorage.setItem('portfolio-session', JSON.stringify(authSession));
+  }
+  async function getAccessToken() {
+    if (!authSession?.access_token) throw new Error('انتهت الجلسة. سجّل الدخول مجدداً.');
+    if (Date.now() < authSession.expires_at - 45000) return authSession.access_token;
+    const response = await fetch(`${publicConfig.supabaseUrl}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers: { apikey: publicConfig.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: authSession.refresh_token }) });
+    const next = await response.json();
+    if (!response.ok) throw new Error('انتهت الجلسة. سجّل الدخول مجدداً.');
+    saveSession(next); return authSession.access_token;
+  }
+  async function api(action, method = 'GET', body = undefined) {
+    const headers = {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (authSession?.access_token && action !== 'bootstrap') headers.Authorization = `Bearer ${await getAccessToken()}`;
+    const response = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    let result; try { result = await response.json(); } catch { throw new Error('تعذّر الاتصال بدوال Netlify. شغّل الموقع عبر Netlify وليس خادماً ثابتاً فقط.'); }
+    if (!response.ok) throw new Error(result.error || 'تعذّر تنفيذ الطلب.');
+    return result;
+  }
+  function applyAccess() {
+    const isAdmin = accessProfile?.role === 'admin';
+    document.querySelectorAll('.admin-tab').forEach(button => {
+      const tab = button.dataset.tab;
+      if (tab === 'overview') return;
+      if (tab === 'users') { button.hidden = !isAdmin; return; }
+      button.hidden = !isAdmin && !(accessProfile?.permissions || []).includes(tab);
+    });
+    document.querySelectorAll('.admin-only').forEach(node => { node.hidden = !isAdmin; });
+  }
+  async function enterDashboard(session) {
+    saveSession(session);
+    const me = await api('me');
+    accessProfile = me;
+    if (!me.role) throw new Error('هذا الحساب ليس لديه صلاحية للوحة التحكم.');
+    const response = await api('content');
+    draft = store.merge(store.defaults, response.content || store.defaults);
+    document.body.classList.add('authenticated');
+    applyAccess(); refreshCounts(); markSaved(); renderTab('overview');
+    messageAuth('', false);
+  }
+  async function login(email, password) {
+    const response = await fetch(`${publicConfig.supabaseUrl}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: publicConfig.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+    const session = await response.json();
+    if (!response.ok) throw new Error(session.msg || session.message || 'البريد أو كلمة المرور غير صحيحة.');
+    await enterDashboard(session);
+  }
+  function setAuthMode(status) {
+    bootstrapMode = !status.hasAdmin && status.bootstrapReady;
+    byId('auth-email').value = status.adminEmail || '';
+    byId('auth-email').readOnly = bootstrapMode;
+    byId('bootstrap-token-field').hidden = !bootstrapMode;
+    byId('auth-title').textContent = bootstrapMode ? 'تهيئة حساب المسؤول الأول' : 'تسجيل الدخول';
+    byId('auth-description').textContent = bootstrapMode ? 'إنشاء حساب المسؤول الأول لمرة واحدة. أدخل كلمة المرور التي اخترتها ورمز التهيئة السري.' : 'أدخل بريدك وكلمة المرور للوصول الآمن إلى لوحة التحكم.';
+    byId('auth-submit').innerHTML = bootstrapMode ? '<i class="fas fa-user-shield"></i> إنشاء حساب المسؤول' : '<i class="fas fa-lock"></i> دخول آمن';
+    if (!status.hasAdmin && !status.bootstrapReady) messageAuth('لم تُجهز تهيئة المسؤول بعد. أضف متغيرات Supabase وADMIN_BOOTSTRAP_TOKEN في إعدادات Netlify، ثم أعد النشر.');
+  }
+  async function initializeAuth() {
+    try {
+      const response = await fetch(`${API_URL}?action=status`, { cache: 'no-store' });
+      const status = await response.json();
+      if (!response.ok || !status.configured) {
+        byId('auth-submit').disabled = true;
+        messageAuth('المصادقة الآمنة غير مهيأة بعد. أضف إعدادات Supabase وNetlify كما في ملف NETLIFY-SETUP.md، ثم انشر الموقع مجدداً.');
+        return;
+      }
+      publicConfig = { supabaseUrl: status.supabaseUrl, anonKey: status.anonKey };
+      setAuthMode(status);
+      let existing = null; try { existing = JSON.parse(sessionStorage.getItem('portfolio-session') || 'null'); } catch { /* corrupt local session */ }
+      if (existing?.refresh_token) {
+        try { await enterDashboard(existing); } catch (error) { sessionStorage.removeItem('portfolio-session'); authSession = null; document.body.classList.remove('authenticated'); messageAuth('انتهت الجلسة أو رُفض الحساب. سجّل الدخول مجدداً.'); }
+      }
+    } catch (error) {
+      byId('auth-submit').disabled = true;
+      messageAuth('تعذّر الوصول إلى واجهة Netlify Functions. انشر الموقع على Netlify أو شغّله عبر Netlify CLI.');
+    }
+  }
+  byId('auth-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = byId('auth-submit'); button.disabled = true; messageAuth('');
+    try {
+      const email = byId('auth-email').value.trim(); const password = byId('auth-password').value;
+      if (bootstrapMode) {
+        await api('bootstrap', 'POST', { email, password, bootstrapToken: byId('bootstrap-token').value });
+        byId('auth-password').value = ''; byId('bootstrap-token').value = '';
+        const status = await (await fetch(`${API_URL}?action=status`, { cache: 'no-store' })).json(); setAuthMode(status);
+        messageAuth('تم إنشاء المسؤول الأول. سجّل الدخول الآن، ثم غيّر كلمة المرور المؤقتة فوراً.', false);
+      } else await login(email, password);
+    } catch (error) { messageAuth(error.message || 'تعذّر تسجيل الدخول.'); }
+    finally { button.disabled = false; }
+  });
+  byId('logout-button').addEventListener('click', async () => {
+    try { if (authSession?.access_token && publicConfig) await fetch(`${publicConfig.supabaseUrl}/auth/v1/logout`, { method: 'POST', headers: { apikey: publicConfig.anonKey, Authorization: `Bearer ${authSession.access_token}` } }); } catch { /* local session is cleared regardless */ }
+    sessionStorage.removeItem('portfolio-session'); authSession = null; accessProfile = null; document.body.classList.remove('authenticated'); byId('auth-password').value = ''; messageAuth('تم تسجيل الخروج.', false);
+  });
+  function permissionInputs(selected = []) {
+    return sectionPermissions.map(key => `<label class="permission-chip"><input type="checkbox" value="${key}" ${selected.includes(key) ? 'checked' : ''}>${permissionLabels[key]}</label>`).join('');
+  }
+  async function loadUsers() {
+    try {
+      const result = await api('users');
+      byId('users-list').innerHTML = result.users.length ? result.users.map(user => `<article class="user-row" data-user-id="${escapeHtml(user.user_id)}"><div><div class="user-email">${escapeHtml(user.email)}</div><div class="user-role">${user.role === 'admin' ? 'مسؤول كامل' : 'محرر'}</div></div><div class="user-access">${user.role === 'admin' ? 'جميع الأقسام' : `<div class="permission-chips">${permissionInputs(user.permissions || [])}</div>`}</div><div class="user-actions">${user.role === 'admin' ? '' : '<button class="save-permissions">حفظ الصلاحيات</button>'}${user.user_id === accessProfile.user.id ? '' : '<button class="user-delete"><i class="fas fa-trash-can"></i> حذف</button>'}</div></article>`).join('') : '<div class="users-empty">لا توجد حسابات مساعدة بعد.</div>';
+      byId('users-list').querySelectorAll('.save-permissions').forEach(button => button.addEventListener('click', async () => {
+        const row = button.closest('[data-user-id]'); const permissions = [...row.querySelectorAll('input:checked')].map(input => input.value);
+        try { await api('users', 'PATCH', { userId: row.dataset.userId, permissions }); notify('تم تحديث صلاحيات الحساب.'); await loadUsers(); } catch (error) { notify(error.message, true); }
+      }));
+      byId('users-list').querySelectorAll('.user-delete').forEach(button => button.addEventListener('click', async () => {
+        const row = button.closest('[data-user-id]'); if (!confirm(`حذف حساب ${row.querySelector('.user-email').textContent} نهائياً؟`)) return;
+        try { await api('users', 'DELETE', { userId: row.dataset.userId }); notify('تم حذف الحساب.'); await loadUsers(); } catch (error) { notify(error.message, true); }
+      }));
+    } catch (error) { byId('users-list').innerHTML = `<div class="users-empty">${escapeHtml(error.message)}</div>`; }
+  }
+  byId('permission-checkboxes').innerHTML = permissionInputs(sectionPermissions);
+  byId('user-create-form').addEventListener('submit', async event => {
+    event.preventDefault(); const form = new FormData(event.currentTarget);
+    const email = String(form.get('email') || '').trim(); const password = String(form.get('password') || '');
+    const permissions = [...byId('permission-checkboxes').querySelectorAll('input:checked')].map(input => input.value);
+    try { await api('users', 'POST', { email, password, permissions }); event.currentTarget.reset(); notify('تم إنشاء حساب المحرر. شارك بيانات الدخول عبر قناة آمنة.'); await loadUsers(); }
+    catch (error) { notify(error.message, true); }
+  });
+  byId('reload-users').addEventListener('click', loadUsers);
+  byId('password-form').addEventListener('submit', async event => {
+    event.preventDefault(); const form = new FormData(event.currentTarget); const password = String(form.get('password') || '');
+    if (password !== String(form.get('confirm') || '')) return notify('كلمتا المرور غير متطابقتين.', true);
+    try { await api('password', 'PUT', { password }); event.currentTarget.reset(); notify('تم تغيير كلمة المرور بنجاح.'); }
+    catch (error) { notify(error.message, true); }
+  });
+
   const theme = document.documentElement;
   if (localStorage.getItem('portfolio-theme') === 'light') theme.classList.add('light-theme');
   byId('theme-switch').addEventListener('click', () => { theme.classList.toggle('light-theme'); localStorage.setItem('portfolio-theme', theme.classList.contains('light-theme') ? 'light' : 'dark'); byId('theme-switch').innerHTML = theme.classList.contains('light-theme') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>'; });
   byId('theme-switch').innerHTML = theme.classList.contains('light-theme') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
-  refreshCounts(); renderTab('overview');
+  initializeAuth();
 });
