@@ -1377,3 +1377,6 @@ html[lang="ar"] .form-group textarea {
 .background-shapes{pointer-events:none}
 @media(max-width:768px){.dashboard-link{padding:8px 9px;font-size:.7rem;gap:5px}.nav-actions{gap:8px}.nav-actions .dashboard-link{position:absolute;right:50%;transform:translateX(50%)}html[lang="ar"] .nav-actions .dashboard-link{right:50%;left:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+/* Content visibility switches must override each section's layout display. */
+[hidden]{display:none!important}
+.project-showcase.no-image{grid-template-columns:1fr}

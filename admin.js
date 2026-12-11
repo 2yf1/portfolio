@@ -10,26 +10,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const API_URL = '/api/admin';
   const permissionLabels = { profile: 'الملف الشخصي', labels: 'العناوين', about: 'نبذة عني', projects: 'المشاريع', skills: 'المهارات', experience: 'الخبرات', services: 'الخدمات', objective: 'الهدف المهني', contact: 'التواصل' };
   const sectionPermissions = ['profile', 'labels', 'about', 'projects', 'skills', 'experience', 'services', 'objective', 'contact'];
-  const titles = { overview: 'نظرة عامة', profile: 'الملف الشخصي', labels: 'العناوين والأزرار', about: 'نبذة عني', projects: 'إدارة المشاريع', skills: 'إدارة المهارات', experience: 'إدارة الخبرات', services: 'إدارة الخدمات', objective: 'الهدف المهني', contact: 'بيانات التواصل', users: 'المستخدمون والصلاحيات' };
+  const titles = { overview: 'نظرة عامة', visibility: 'إظهار وإخفاء', profile: 'الملف الشخصي', labels: 'العناوين والأزرار', about: 'نبذة عني', projects: 'إدارة المشاريع', skills: 'إدارة المهارات', experience: 'إدارة الخبرات', services: 'إدارة الخدمات', objective: 'الهدف المهني', contact: 'بيانات التواصل', users: 'المستخدمون والصلاحيات' };
   const collections = {
     projects: { heading: 'المشاريع', path: 'projects', fields: [
       { label: 'اسم المشروع — English', path: 'title.en', type: 'text' }, { label: 'اسم المشروع — العربية', path: 'title.ar', type: 'text' },
       { label: 'وصف المشروع — English', path: 'description.en', type: 'textarea', full: true }, { label: 'وصف المشروع — العربية', path: 'description.ar', type: 'textarea', full: true },
       { label: 'رابط أو مسار الصورة', path: 'image', type: 'image', full: true }, { label: 'التقنيات (افصل بينها بفاصلة)', path: 'tags', type: 'text', full: true },
       { label: 'مميزات المشروع — English (ميزة بكل سطر)', path: 'features.en', type: 'lines', full: true }, { label: 'مميزات المشروع — العربية (ميزة بكل سطر)', path: 'features.ar', type: 'lines', full: true },
-      { label: 'إبراز المشروع في الواجهة', path: 'featured', type: 'checkbox', full: true }
+      { label: 'إبراز المشروع في الواجهة', path: 'featured', type: 'checkbox', full: true },
+      { label: 'إظهار المشروع على الموقع', path: 'visible', type: 'checkbox' }, { label: 'إظهار اسم المشروع', path: 'titleVisible', type: 'checkbox' }, { label: 'إظهار صورة المشروع', path: 'imageVisible', type: 'checkbox' },
+      { label: 'إظهار وصف المشروع', path: 'descriptionVisible', type: 'checkbox' }, { label: 'إظهار التقنيات', path: 'tagsVisible', type: 'checkbox' }, { label: 'إظهار قائمة المميزات', path: 'featuresVisible', type: 'checkbox' }
     ] },
     skills: { heading: 'المهارات', path: 'skills', fields: [
-      { label: 'اسم المهارة / التقنية', path: 'name', type: 'text' }, { label: 'أيقونة Font Awesome', path: 'icon', type: 'text' }, { label: 'لون الأيقونة (HEX)', path: 'color', type: 'color' }, { label: 'إظهار شارة «قيد التعلم»', path: 'learning', type: 'checkbox' }
+      { label: 'اسم المهارة / التقنية', path: 'name', type: 'text' }, { label: 'أيقونة Font Awesome', path: 'icon', type: 'text' }, { label: 'لون الأيقونة (HEX)', path: 'color', type: 'color' }, { label: 'إظهار شارة «قيد التعلم»', path: 'learning', type: 'checkbox' }, { label: 'إظهار المهارة على الموقع', path: 'visible', type: 'checkbox', full: true }
     ] },
     experience: { heading: 'الخبرات', path: 'experience', fields: [
       { label: 'المسمى الوظيفي — English', path: 'role.en', type: 'text' }, { label: 'المسمى الوظيفي — العربية', path: 'role.ar', type: 'text' },
       { label: 'الجهة — English', path: 'organization.en', type: 'text' }, { label: 'الجهة — العربية', path: 'organization.ar', type: 'text' },
-      { label: 'المهام — English (مهمة بكل سطر)', path: 'bullets.en', type: 'lines', full: true }, { label: 'المهام — العربية (مهمة بكل سطر)', path: 'bullets.ar', type: 'lines', full: true }
+      { label: 'المهام — English (مهمة بكل سطر)', path: 'bullets.en', type: 'lines', full: true }, { label: 'المهام — العربية (مهمة بكل سطر)', path: 'bullets.ar', type: 'lines', full: true },
+      { label: 'إظهار الخبرة على الموقع', path: 'visible', type: 'checkbox' }, { label: 'إظهار المسمى الوظيفي', path: 'roleVisible', type: 'checkbox' }, { label: 'إظهار الجهة', path: 'organizationVisible', type: 'checkbox' }, { label: 'إظهار المهام', path: 'bulletsVisible', type: 'checkbox' }
     ] },
     services: { heading: 'الخدمات', path: 'services', fields: [
       { label: 'أيقونة Font Awesome', path: 'icon', type: 'text' }, { label: 'اسم الخدمة — English', path: 'title.en', type: 'text' }, { label: 'اسم الخدمة — العربية', path: 'title.ar', type: 'text' },
-      { label: 'وصف الخدمة — English', path: 'description.en', type: 'textarea', full: true }, { label: 'وصف الخدمة — العربية', path: 'description.ar', type: 'textarea', full: true }
+      { label: 'وصف الخدمة — English', path: 'description.en', type: 'textarea', full: true }, { label: 'وصف الخدمة — العربية', path: 'description.ar', type: 'textarea', full: true },
+      { label: 'إظهار الخدمة على الموقع', path: 'visible', type: 'checkbox', full: true }, { label: 'إظهار الأيقونة', path: 'iconVisible', type: 'checkbox' }, { label: 'إظهار اسم الخدمة', path: 'titleVisible', type: 'checkbox' }, { label: 'إظهار وصف الخدمة', path: 'descriptionVisible', type: 'checkbox' }
     ] }
   };
   const labelFields = [
@@ -50,14 +54,17 @@ document.addEventListener('DOMContentLoaded', () => {
     { label: 'الاسم — English', path: 'profile.name.en', type: 'text' }, { label: 'الاسم — العربية', path: 'profile.name.ar', type: 'text' },
     { label: 'التخصص — English', path: 'profile.role.en', type: 'text', full: true }, { label: 'التخصص — العربية', path: 'profile.role.ar', type: 'text', full: true },
     { label: 'نبذة قصيرة — English', path: 'profile.intro.en', type: 'textarea', full: true }, { label: 'نبذة قصيرة — العربية', path: 'profile.intro.ar', type: 'textarea', full: true },
-    { label: 'الصورة الشخصية', path: 'profile.image', type: 'image', full: true }
+    { label: 'الصورة الشخصية', path: 'profile.image', type: 'image', full: true },
+    { label: 'إظهار الاسم', path: 'profile.nameVisible', type: 'checkbox' }, { label: 'إظهار المسمى الوظيفي', path: 'profile.roleVisible', type: 'checkbox' },
+    { label: 'إظهار النبذة القصيرة', path: 'profile.introVisible', type: 'checkbox' }, { label: 'إظهار الصورة الشخصية', path: 'profile.imageVisible', type: 'checkbox' },
+    { label: 'إظهار أزرار الواجهة', path: 'profile.actionsVisible', type: 'checkbox' }, { label: 'إظهار عبارة الترحيب', path: 'profile.greetingVisible', type: 'checkbox' }
   ];
   const aboutFields = [
-    { label: 'الفقرة الأولى — English', path: 'about.paragraphs.0.en', type: 'textarea', full: true }, { label: 'الفقرة الأولى — العربية', path: 'about.paragraphs.0.ar', type: 'textarea', full: true },
-    { label: 'الفقرة الثانية — English', path: 'about.paragraphs.1.en', type: 'textarea', full: true }, { label: 'الفقرة الثانية — العربية', path: 'about.paragraphs.1.ar', type: 'textarea', full: true },
-    { label: 'قيمة المعلومة الأولى', path: 'about.stats.0.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.0.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.0.ar', type: 'text' },
-    { label: 'قيمة المعلومة الثانية', path: 'about.stats.1.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.1.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.1.ar', type: 'text' },
-    { label: 'قيمة المعلومة الثالثة', path: 'about.stats.2.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.2.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.2.ar', type: 'text' }
+    { label: 'الفقرة الأولى — English', path: 'about.paragraphs.0.en', type: 'textarea', full: true }, { label: 'الفقرة الأولى — العربية', path: 'about.paragraphs.0.ar', type: 'textarea', full: true }, { label: 'إظهار الفقرة الأولى', path: 'about.paragraphs.0.visible', type: 'checkbox' },
+    { label: 'الفقرة الثانية — English', path: 'about.paragraphs.1.en', type: 'textarea', full: true }, { label: 'الفقرة الثانية — العربية', path: 'about.paragraphs.1.ar', type: 'textarea', full: true }, { label: 'إظهار الفقرة الثانية', path: 'about.paragraphs.1.visible', type: 'checkbox' },
+    { label: 'قيمة المعلومة الأولى', path: 'about.stats.0.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.0.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.0.ar', type: 'text' }, { label: 'إظهار المعلومة الأولى', path: 'about.stats.0.visible', type: 'checkbox' },
+    { label: 'قيمة المعلومة الثانية', path: 'about.stats.1.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.1.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.1.ar', type: 'text' }, { label: 'إظهار المعلومة الثانية', path: 'about.stats.1.visible', type: 'checkbox' },
+    { label: 'قيمة المعلومة الثالثة', path: 'about.stats.2.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.2.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.2.ar', type: 'text' }, { label: 'إظهار المعلومة الثالثة', path: 'about.stats.2.visible', type: 'checkbox' }
   ];
   const objectiveFields = [
     { label: 'الهدف المهني — English', path: 'objective.en', type: 'textarea', full: true },
@@ -66,7 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const contactFields = [
     { label: 'البريد الإلكتروني', path: 'contact.email', type: 'email' }, { label: 'رابط GitHub', path: 'contact.github', type: 'url' },
     { label: 'رابط Instagram', path: 'contact.instagram', type: 'url' }, { label: 'رابط WhatsApp', path: 'contact.whatsapp', type: 'url' },
+    { label: 'إظهار عنوان قسم التواصل', path: 'contact.titleVisible', type: 'checkbox' }, { label: 'إظهار النص التعريفي', path: 'contact.introVisible', type: 'checkbox' }, { label: 'إظهار البريد الإلكتروني', path: 'contact.emailVisible', type: 'checkbox' }, { label: 'إظهار روابط التواصل الاجتماعي', path: 'contact.socialsVisible', type: 'checkbox' }, { label: 'إظهار نموذج الرسائل', path: 'contact.formVisible', type: 'checkbox' },
     { type: 'tip', text: 'تُستخدم هذه البيانات في روابط التواصل بقسم تواصل معي. اكتب روابطك بصيغتها الكاملة التي تبدأ بـ https://.' }
+  ];
+  const visibilityFields = [
+    { type: 'tip', text: 'هذه المفاتيح تتحكم بإظهار أقسام الموقع بالكامل. لإخفاء عنصر واحد فقط، استخدم خيار «إظهاره على الموقع» داخل تحرير العنصر نفسه.' },
+    ...[['home', 'الواجهة الرئيسية'], ['about', 'نبذة عني'], ['skills', 'المهارات'], ['projects', 'المشاريع'], ['experience', 'الخبرات'], ['services', 'الخدمات'], ['objective', 'الهدف المهني'], ['contact', 'التواصل'], ['footer', 'تذييل الصفحة']].map(([key, label]) => ({ label: `إظهار قسم ${label}`, path: `visibility.${key}`, type: 'checkbox' }))
   ];
   const byId = id => document.getElementById(id);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
@@ -90,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return item.name || 'مهارة جديدة';
   }
   function currentObject() {
-    if (currentTab === 'profile' || currentTab === 'labels' || currentTab === 'about' || currentTab === 'objective' || currentTab === 'contact') return draft;
+    if (currentTab === 'profile' || currentTab === 'visibility' || currentTab === 'labels' || currentTab === 'about' || currentTab === 'objective' || currentTab === 'contact') return draft;
     return collections[currentTab] ? draft[collections[currentTab].path][selectedIndex] : draft;
   }
   function fieldMarkup(field) {
@@ -107,9 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<div class="field${full}"><label>${escapeHtml(field.label)}</label>${control}${field.type === 'lines' ? '<span class="hint">سيظهر كل سطر كعنصر مستقل في الموقع.</span>' : ''}</div>`;
   }
   function renderForm() {
-    const fields = currentTab === 'profile' ? profileFields : currentTab === 'labels' ? labelFields : currentTab === 'about' ? aboutFields : currentTab === 'objective' ? objectiveFields : currentTab === 'contact' ? contactFields : collections[currentTab].fields;
-    byId('form-heading').textContent = currentTab === 'profile' ? 'معلومات التعريف والصورة' : currentTab === 'labels' ? 'عناوين الأقسام والواجهة' : currentTab === 'about' ? 'النصوص والتفاصيل' : currentTab === 'objective' ? 'الهدف المهني' : currentTab === 'contact' ? 'روابط ووسائل التواصل' : itemName(currentTab, currentObject());
-    byId('form-kicker').textContent = currentTab === 'profile' ? 'معلومات الواجهة الرئيسية' : currentTab === 'labels' ? 'حرّر النصوص الظاهرة في القوائم والعناوين' : 'يمكنك تعديل جميع الحقول';
+    const fields = currentTab === 'profile' ? profileFields : currentTab === 'visibility' ? visibilityFields : currentTab === 'labels' ? labelFields : currentTab === 'about' ? aboutFields : currentTab === 'objective' ? objectiveFields : currentTab === 'contact' ? contactFields : collections[currentTab].fields;
+    byId('form-heading').textContent = currentTab === 'profile' ? 'معلومات التعريف والصورة' : currentTab === 'visibility' ? 'تحكم بظهور أقسام الموقع ومحتواه' : currentTab === 'labels' ? 'عناوين الأقسام والواجهة' : currentTab === 'about' ? 'النصوص والتفاصيل' : currentTab === 'objective' ? 'الهدف المهني' : currentTab === 'contact' ? 'روابط ووسائل التواصل' : itemName(currentTab, currentObject());
+    byId('form-kicker').textContent = currentTab === 'profile' ? 'معلومات الواجهة الرئيسية' : currentTab === 'visibility' ? 'الإعدادات المحفوظة في قاعدة البيانات' : currentTab === 'labels' ? 'حرّر النصوص الظاهرة في القوائم والعناوين' : 'يمكنك تعديل جميع الحقول';
     byId('editor-form').innerHTML = fields.map(fieldMarkup).join('');
     byId('delete-item').hidden = !collections[currentTab];
     byId('editor-form').querySelectorAll('input[data-path],textarea[data-path]').forEach(input => input.addEventListener('input', () => {
@@ -165,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
   byId('editor-form').addEventListener('change', event => { if (event.target.type === 'checkbox') { updateDraft(); setUnsaved(); } });
   byId('add-item').addEventListener('click', () => {
     updateDraft(); const items = draft[collections[currentTab].path];
-    const blank = { projects: { featured: false, title: { en: 'New project', ar: 'مشروع جديد' }, description: { en: '', ar: '' }, image: '', tags: '', features: { en: '', ar: '' } }, skills: { name: 'مهارة جديدة', icon: 'fa-solid fa-code', color: '#71d9c7', learning: false }, experience: { role: { en: 'New role', ar: 'خبرة جديدة' }, organization: { en: '', ar: '' }, bullets: { en: '', ar: '' } }, services: { icon: 'fas fa-star', title: { en: 'New service', ar: 'خدمة جديدة' }, description: { en: '', ar: '' } } }[currentTab];
+    const blank = { projects: { featured: false, title: { en: 'New project', ar: 'مشروع جديد' }, description: { en: '', ar: '' }, image: '', tags: '', features: { en: '', ar: '' }, visible: true, titleVisible: true, imageVisible: true, descriptionVisible: true, tagsVisible: true, featuresVisible: true }, skills: { name: 'مهارة جديدة', icon: 'fa-solid fa-code', color: '#a6b9a7', learning: false, visible: true }, experience: { role: { en: 'New role', ar: 'خبرة جديدة' }, organization: { en: '', ar: '' }, bullets: { en: '', ar: '' }, visible: true, roleVisible: true, organizationVisible: true, bulletsVisible: true }, services: { icon: 'fas fa-star', title: { en: 'New service', ar: 'خدمة جديدة' }, description: { en: '', ar: '' }, visible: true, iconVisible: true, titleVisible: true, descriptionVisible: true } }[currentTab];
     items.push(blank); selectedIndex = items.length - 1; renderItemList(); renderForm(); setUnsaved();
   });
   byId('delete-item').addEventListener('click', () => {

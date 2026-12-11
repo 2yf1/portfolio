@@ -10,42 +10,79 @@ document.addEventListener('DOMContentLoaded', () => {
     // Paint editable site content from the dashboard's browser-local content store.
     function renderContent() {
         document.querySelectorAll('#year, #year-ar').forEach(el => el.textContent = new Date().getFullYear());
+        const visibility = data.visibility || {};
+        const isVisible = value => value !== false;
+        const showSection = key => isVisible(visibility[key]);
         const labels = data.labels;
+        const sectionIds = { home: 'home', about: 'about', skills: 'skills', projects: 'projects', objective: 'objective', contact: 'contact', footer: 'footer' };
+        Object.entries(sectionIds).forEach(([key, id]) => { const section = document.getElementById(id); if (section) section.hidden = !showSection(key); });
+        const experienceCol = document.querySelector('.experience-col');
+        const servicesCol = document.querySelector('.services-col');
+        const experienceItems = (data.experience || []).filter(item => isVisible(item.visible));
+        const serviceItems = (data.services || []).filter(item => isVisible(item.visible));
+        experienceCol.hidden = !showSection('experience') || !experienceItems.length;
+        servicesCol.hidden = !showSection('services') || !serviceItems.length;
+        document.querySelector('.exp-services').hidden = experienceCol.hidden && servicesCol.hidden;
         document.querySelector('.greeting').innerHTML = bi(labels.greeting);
+        document.querySelector('.greeting').hidden = data.profile.greetingVisible === false;
         const navLabels = labels.nav;
         const navKeys = { '#about': 'about', '#skills': 'skills', '#projects': 'projects', '#experience': 'experience', '#services': 'services', '#contact': 'contact' };
-        document.querySelectorAll('.nav-link, .mobile-link').forEach(link => { const key = navKeys[link.getAttribute('href')]; if (key) link.innerHTML = bi(navLabels[key]); });
+        document.querySelectorAll('.nav-link, .mobile-link').forEach(link => { const key = navKeys[link.getAttribute('href')]; if (key) { link.innerHTML = bi(navLabels[key]); link.closest('li').hidden = !showSection(key); } });
         const headingNodes = { '.about .section-header h2': labels.headings.about, '.skills .section-header h2': labels.headings.skills, '.projects .section-header h2': labels.headings.projects, '.experience-col .section-header h2': labels.headings.experience, '.services-col .section-header h2': labels.headings.services, '.objective-box h2': labels.headings.objective, '.contact .section-header h2': labels.headings.contact };
         Object.entries(headingNodes).forEach(([selector, value]) => { const node = document.querySelector(selector); if (node) node.innerHTML = bi(value); });
         document.querySelector('.hero-title').innerHTML = bi(data.profile.name);
+        document.querySelector('.hero-title').hidden = data.profile.nameVisible === false;
         const role = data.profile.role;
         document.querySelector('.hero-subtitle').innerHTML = `<span class="gradient-text">${esc(role[lang()].split('|')[0].trim())}</span><span class="en">${esc(role.en.includes('|') ? ` | ${role.en.split('|').slice(1).join('|').trim()}` : '')}</span><span class="ar">${esc(role.ar.includes('|') ? ` | ${role.ar.split('|').slice(1).join('|').trim()}` : '')}</span>`;
+        document.querySelector('.hero-subtitle').hidden = data.profile.roleVisible === false;
         document.querySelector('.hero-desc').innerHTML = bi(data.profile.intro);
+        document.querySelector('.hero-desc').hidden = data.profile.introVisible === false;
         const heroButtons = document.querySelectorAll('.hero-btns .btn');
         if (heroButtons[0]) heroButtons[0].innerHTML = bi(labels.viewProjects);
         if (heroButtons[1]) heroButtons[1].innerHTML = bi(labels.contactMe);
+        document.querySelector('.hero-btns').hidden = data.profile.actionsVisible === false;
+        document.querySelector('.hero-image-section').hidden = data.profile.imageVisible === false;
         const profile = document.querySelector('.hero-profile-img');
         profile.src = safeImage(data.profile.image) || 'assets/profile.jpg';
         profile.alt = data.profile.name[lang()];
 
         const about = document.querySelector('.about-text');
-        about.innerHTML = `<div class="en">${data.about.paragraphs.map(p => `<p>${esc(p.en)}</p>`).join('')}</div><div class="ar">${data.about.paragraphs.map(p => `<p>${esc(p.ar)}</p>`).join('')}</div><div class="stats">${data.about.stats.map(s => `<div class="stat-item"><span class="stat-num">${esc(s.value)}</span><span class="stat-label">${bi({ en: s.en, ar: s.ar })}</span></div>`).join('')}</div>`;
+        const paragraphs = (data.about.paragraphs || []).filter(item => isVisible(item.visible));
+        const stats = (data.about.stats || []).filter(item => isVisible(item.visible));
+        about.innerHTML = `<div class="en">${paragraphs.map(p => `<p>${esc(p.en)}</p>`).join('')}</div><div class="ar">${paragraphs.map(p => `<p>${esc(p.ar)}</p>`).join('')}</div><div class="stats">${stats.map(s => `<div class="stat-item"><span class="stat-num">${esc(s.value)}</span><span class="stat-label">${bi({ en: s.en, ar: s.ar })}</span></div>`).join('')}</div>`;
+        about.querySelectorAll(':scope > .en, :scope > .ar').forEach(node => node.hidden = !paragraphs.length);
+        about.querySelector('.stats').hidden = !stats.length;
+        document.querySelector('.about').hidden = !showSection('about') || (!paragraphs.length && !stats.length);
 
-        document.querySelector('.skills-grid').innerHTML = data.skills.map(skill => `<div class="skill-card reveal"><i class="${esc(skill.icon)}" style="color:${/^#[0-9a-f]{3,8}$/i.test(skill.color || '') ? skill.color : '#71d9c7'}"></i><h3 class="theme-adaptive-text">${esc(skill.name)}${skill.learning ? ` <span class="badge"><span class="en">Learning</span><span class="ar">قيد التعلم</span></span>` : ''}</h3></div>`).join('');
-        const featured = data.projects.find(project => project.featured) || data.projects[0];
-        const regular = data.projects.filter(project => project !== featured);
+        const skills = (data.skills || []).filter(skill => isVisible(skill.visible));
+        document.querySelector('.skills-grid').innerHTML = skills.map(skill => `<div class="skill-card reveal"><i class="${esc(skill.icon)}" style="color:${/^#[0-9a-f]{3,8}$/i.test(skill.color || '') ? skill.color : '#879b82'}"></i><h3 class="theme-adaptive-text">${esc(skill.name)}${skill.learning ? ` <span class="badge"><span class="en">Learning</span><span class="ar">قيد التعلم</span></span>` : ''}</h3></div>`).join('');
+        document.querySelector('.skills').hidden = !showSection('skills') || !skills.length;
+        const projects = (data.projects || []).filter(project => isVisible(project.visible));
+        const featured = projects.find(project => project.featured) || projects[0];
+        const regular = projects.filter(project => project !== featured);
         const featuredWrap = document.querySelector('.project-showcase');
+        featuredWrap.hidden = !featured;
+        featuredWrap.classList.toggle('no-image', Boolean(featured && featured.imageVisible === false));
+        const tagsMarkup = project => (project.tags || '').split(',').filter(Boolean).map(tag => `<span>${esc(tag.trim())}</span>`).join('');
+        const featureMarkup = (project, language) => (project.features?.[language] || '').split('|').filter(Boolean).map(item => `<li><i class="fas fa-check-circle"></i>${esc(item)}</li>`).join('');
         if (featured) {
-            featuredWrap.innerHTML = `<div class="project-image"><img src="${esc(safeImage(featured.image))}" alt="${esc(featured.title[lang()])}"></div><div class="project-info"><div class="project-header"><span class="project-type">${bi(labels.headings.featured)}</span><h3>${bi(featured.title)}</h3></div><div class="project-desc">${bi(featured.description).replace('<span class="en">', '<p class="en">').replace('</span><span class="ar">', '</p><p class="ar">').replace('</span>', '</p>')}</div><ul class="feature-list en">${(featured.features.en || '').split('|').filter(Boolean).map(item => `<li><i class="fas fa-check-circle"></i>${esc(item)}</li>`).join('')}</ul><ul class="feature-list ar">${(featured.features.ar || '').split('|').filter(Boolean).map(item => `<li><i class="fas fa-check-circle"></i>${esc(item)}</li>`).join('')}</ul><div class="project-tags">${(featured.tags || '').split(',').filter(Boolean).map(tag => `<span>${esc(tag.trim())}</span>`).join('')}</div></div>`;
-        } else featuredWrap.hidden = true;
-        document.querySelector('.projects-grid').innerHTML = regular.map(project => `<article class="project-card reveal"><div class="card-img"><img src="${esc(safeImage(project.image))}" alt="${esc(project.title[lang()])}"></div><div class="card-content"><h3>${bi(project.title)}</h3><p>${bi(project.description)}</p><div class="project-tags">${(project.tags || '').split(',').filter(Boolean).map(tag => `<span>${esc(tag.trim())}</span>`).join('')}</div></div></article>`).join('');
-        document.querySelector('.timeline').innerHTML = data.experience.map(item => `<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><h4>${bi(item.role)}</h4><p>${bi(item.organization)}</p><ul class="en">${(item.bullets.en || '').split('|').filter(Boolean).map(text => `<li>${esc(text)}</li>`).join('')}</ul><ul class="ar">${(item.bullets.ar || '').split('|').filter(Boolean).map(text => `<li>${esc(text)}</li>`).join('')}</ul></div></div>`).join('');
-        document.querySelector('.services-grid').innerHTML = data.services.map(service => `<article class="service-card"><i class="${esc(service.icon)}"></i><h4>${bi(service.title)}</h4><p>${bi(service.description)}</p></article>`).join('');
+            const hasFeatures = Boolean((featured.features?.en || featured.features?.ar || '').trim());
+            featuredWrap.innerHTML = `<div class="project-image" ${featured.imageVisible === false ? 'hidden' : ''}><img src="${esc(safeImage(featured.image))}" alt="${esc(featured.title[lang()])}"></div><div class="project-info"><div class="project-header"><span class="project-type">${bi(labels.headings.featured)}</span><h3 ${featured.titleVisible === false ? 'hidden' : ''}>${bi(featured.title)}</h3></div><div class="project-desc" ${featured.descriptionVisible === false ? 'hidden' : ''}><p class="en">${esc(featured.description.en)}</p><p class="ar">${esc(featured.description.ar)}</p></div><ul class="feature-list en" ${featured.featuresVisible === false || !hasFeatures ? 'hidden' : ''}>${featureMarkup(featured, 'en')}</ul><ul class="feature-list ar" ${featured.featuresVisible === false || !hasFeatures ? 'hidden' : ''}>${featureMarkup(featured, 'ar')}</ul><div class="project-tags" ${featured.tagsVisible === false || !featured.tags ? 'hidden' : ''}>${tagsMarkup(featured)}</div></div>`;
+        }
+        document.querySelector('.projects-grid').innerHTML = regular.map(project => `<article class="project-card reveal"><div class="card-img" ${project.imageVisible === false ? 'hidden' : ''}><img src="${esc(safeImage(project.image))}" alt="${esc(project.title[lang()])}"></div><div class="card-content"><h3 ${project.titleVisible === false ? 'hidden' : ''}>${bi(project.title)}</h3><p ${project.descriptionVisible === false ? 'hidden' : ''}>${bi(project.description)}</p><ul class="feature-list en" ${project.featuresVisible === false || !(project.features?.en || project.features?.ar) ? 'hidden' : ''}>${featureMarkup(project, 'en')}</ul><ul class="feature-list ar" ${project.featuresVisible === false || !(project.features?.en || project.features?.ar) ? 'hidden' : ''}>${featureMarkup(project, 'ar')}</ul><div class="project-tags" ${project.tagsVisible === false || !project.tags ? 'hidden' : ''}>${tagsMarkup(project)}</div></div></article>`).join('');
+        document.querySelector('.projects').hidden = !showSection('projects') || !projects.length;
+        document.querySelector('.timeline').innerHTML = experienceItems.map(item => `<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><h4 ${item.roleVisible === false ? 'hidden' : ''}>${bi(item.role)}</h4><p ${item.organizationVisible === false ? 'hidden' : ''}>${bi(item.organization)}</p><ul class="en" ${item.bulletsVisible === false ? 'hidden' : ''}>${(item.bullets.en || '').split('|').filter(Boolean).map(text => `<li>${esc(text)}</li>`).join('')}</ul><ul class="ar" ${item.bulletsVisible === false ? 'hidden' : ''}>${(item.bullets.ar || '').split('|').filter(Boolean).map(text => `<li>${esc(text)}</li>`).join('')}</ul></div></div>`).join('');
+        document.querySelector('.services-grid').innerHTML = serviceItems.map(service => `<article class="service-card"><i class="${esc(service.icon)}" ${service.iconVisible === false ? 'hidden' : ''}></i><h4 ${service.titleVisible === false ? 'hidden' : ''}>${bi(service.title)}</h4><p ${service.descriptionVisible === false ? 'hidden' : ''}>${bi(service.description)}</p></article>`).join('');
         document.querySelector('.objective-box').querySelectorAll('p').forEach(p => p.remove());
         document.querySelector('.objective-box').insertAdjacentHTML('beforeend', `<p>${bi(data.objective)}</p>`);
         document.querySelector('.contact-info h3').innerHTML = bi(labels.contactTitle);
+        document.querySelector('.contact-info h3').hidden = data.contact.titleVisible === false;
         const contactParagraphs = document.querySelectorAll('.contact-info > p');
-        if (contactParagraphs[0]) contactParagraphs[0].innerHTML = bi(labels.contactIntro);
+        if (contactParagraphs[0]) { contactParagraphs[0].innerHTML = bi(labels.contactIntro); contactParagraphs[0].hidden = data.contact.introVisible === false; }
+        document.querySelector('.contact-email').hidden = data.contact.emailVisible === false;
+        document.querySelector('.social-links').hidden = data.contact.socialsVisible === false;
+        document.querySelector('.contact-form').hidden = data.contact.formVisible === false;
+        document.querySelector('.contact').hidden = !showSection('contact') || (data.contact.titleVisible === false && data.contact.introVisible === false && data.contact.emailVisible === false && data.contact.socialsVisible === false && data.contact.formVisible === false);
         document.querySelector('#submitBtn').innerHTML = `<span class="en">${esc(labels.sendMessage.en)} <i class="fas fa-paper-plane"></i></span><span class="ar">${esc(labels.sendMessage.ar)} <i class="fas fa-paper-plane" style="transform:scaleX(-1)"></i></span>`;
         document.querySelector('.footer-content p').innerHTML = bi({ en: `Copyright © ${new Date().getFullYear()} ${data.profile.name.en}. All rights reserved.`, ar: `حقوق النشر © ${new Date().getFullYear()} ${data.profile.name.ar}. جميع الحقوق محفوظة.` });
         const emailLink = document.querySelector('.contact-email a');
@@ -74,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateScroll() {
         navbar.classList.toggle('scrolled', window.scrollY > 50);
         let current = '';
-        sections.forEach(section => { if (window.scrollY >= section.offsetTop - 200) current = section.id; });
+        sections.forEach(section => { if (!section.hidden && window.scrollY >= section.offsetTop - 200) current = section.id; });
         navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${current}`));
     }
     window.addEventListener('scroll', updateScroll, { passive: true }); updateScroll();
