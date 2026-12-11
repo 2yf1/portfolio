@@ -48,21 +48,21 @@ document.addEventListener('DOMContentLoaded', () => {
     ...Object.entries({ about: 'نبذة عني', skills: 'المهارات', projects: 'المشاريع', experience: 'الخبرات', services: 'الخدمات', contact: 'التواصل' }).flatMap(([key, name]) => [
       { label: `رابط القائمة: ${name} — English`, path: `labels.nav.${key}.en`, type: 'text' }, { label: `رابط القائمة: ${name} — العربية`, path: `labels.nav.${key}.ar`, type: 'text' }
     ]),
-    { label: 'عنوان دعوة التواصل — English', path: 'labels.contactTitle.en', type: 'text', full: true }, { label: 'عنوان دعوة التواصل — العربية', path: 'labels.contactTitle.ar', type: 'text', full: true },
-    { label: 'نص دعوة التواصل — English', path: 'labels.contactIntro.en', type: 'textarea', full: true }, { label: 'نص دعوة التواصل — العربية', path: 'labels.contactIntro.ar', type: 'textarea', full: true },
+    { label: 'عنوان دعوة التواصل — English', path: 'labels.contactTitle.en', type: 'text' }, { label: 'عنوان دعوة التواصل — العربية', path: 'labels.contactTitle.ar', type: 'text' },
+    { label: 'نص دعوة التواصل — English', path: 'labels.contactIntro.en', type: 'textarea' }, { label: 'نص دعوة التواصل — العربية', path: 'labels.contactIntro.ar', type: 'textarea' },
     { label: 'زر إرسال الرسالة — English', path: 'labels.sendMessage.en', type: 'text' }, { label: 'زر إرسال الرسالة — العربية', path: 'labels.sendMessage.ar', type: 'text' },
     { label: 'حقل الاسم — English', path: 'labels.formPlaceholders.name.en', type: 'text' }, { label: 'حقل الاسم — العربية', path: 'labels.formPlaceholders.name.ar', type: 'text' },
     { label: 'حقل البريد — English', path: 'labels.formPlaceholders.email.en', type: 'text' }, { label: 'حقل البريد — العربية', path: 'labels.formPlaceholders.email.ar', type: 'text' },
     { label: 'حقل الرسالة — English', path: 'labels.formPlaceholders.message.en', type: 'text' }, { label: 'حقل الرسالة — العربية', path: 'labels.formPlaceholders.message.ar', type: 'text' },
-    { label: 'نص التذييل — English', path: 'labels.footer.en', type: 'text', full: true }, { label: 'نص التذييل — العربية', path: 'labels.footer.ar', type: 'text', full: true },
+    { label: 'نص التذييل — English', path: 'labels.footer.en', type: 'text' }, { label: 'نص التذييل — العربية', path: 'labels.footer.ar', type: 'text' },
     { label: 'عنوان الرسالة — English', path: 'labels.contactSubject.en', type: 'text' }, { label: 'عنوان الرسالة — العربية', path: 'labels.contactSubject.ar', type: 'text' }
   ];
   const profileFields = [
     { label: 'الاسم — English', path: 'profile.name.en', type: 'text' }, { label: 'الاسم — العربية', path: 'profile.name.ar', type: 'text' },
-    { label: 'التخصص — English', path: 'profile.role.en', type: 'text', full: true }, { label: 'التخصص — العربية', path: 'profile.role.ar', type: 'text', full: true },
-    { label: 'نبذة قصيرة — English', path: 'profile.intro.en', type: 'textarea', full: true }, { label: 'نبذة قصيرة — العربية', path: 'profile.intro.ar', type: 'textarea', full: true },
-    { label: 'عنوان المتصفح — English', path: 'profile.siteTitle.en', type: 'text', full: true }, { label: 'عنوان المتصفح — العربية', path: 'profile.siteTitle.ar', type: 'text', full: true },
-    { label: 'وصف محركات البحث — English', path: 'profile.siteDescription.en', type: 'textarea', full: true }, { label: 'وصف محركات البحث — العربية', path: 'profile.siteDescription.ar', type: 'textarea', full: true },
+    { label: 'التخصص — English', path: 'profile.role.en', type: 'text' }, { label: 'التخصص — العربية', path: 'profile.role.ar', type: 'text' },
+    { label: 'نبذة قصيرة — English', path: 'profile.intro.en', type: 'textarea' }, { label: 'نبذة قصيرة — العربية', path: 'profile.intro.ar', type: 'textarea' },
+    { label: 'عنوان المتصفح — English', path: 'profile.siteTitle.en', type: 'text' }, { label: 'عنوان المتصفح — العربية', path: 'profile.siteTitle.ar', type: 'text' },
+    { label: 'وصف محركات البحث — English', path: 'profile.siteDescription.en', type: 'textarea' }, { label: 'وصف محركات البحث — العربية', path: 'profile.siteDescription.ar', type: 'textarea' },
     { label: 'الصورة الشخصية', path: 'profile.image', type: 'image', full: true },
     { label: 'إظهار الاسم', path: 'profile.nameVisible', type: 'checkbox' }, { label: 'إظهار المسمى الوظيفي', path: 'profile.roleVisible', type: 'checkbox' },
     { label: 'إظهار النبذة القصيرة', path: 'profile.introVisible', type: 'checkbox' }, { label: 'إظهار الصورة الشخصية', path: 'profile.imageVisible', type: 'checkbox' },
@@ -72,8 +72,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const fields = [{ type: 'group', text: 'نصوص النبذة' }];
     (draft.about.paragraphs || []).forEach((_, index) => {
       fields.push({ type: 'group', text: `الفقرة ${index + 1}` },
-        { label: 'النص — English', path: `about.paragraphs.${index}.en`, type: 'textarea', full: true },
-        { label: 'النص — العربية', path: `about.paragraphs.${index}.ar`, type: 'textarea', full: true },
+        { label: 'النص — English', path: `about.paragraphs.${index}.en`, type: 'textarea' },
+        { label: 'النص — العربية', path: `about.paragraphs.${index}.ar`, type: 'textarea' },
         { label: 'إظهار الفقرة', path: `about.paragraphs.${index}.visible`, type: 'checkbox' },
         { type: 'action', action: 'remove-paragraph', index, text: 'حذف الفقرة' });
     });
@@ -90,8 +90,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return fields;
   }
   const objectiveFields = [
-    { label: 'الهدف المهني — English', path: 'objective.en', type: 'textarea', full: true },
-    { label: 'الهدف المهني — العربية', path: 'objective.ar', type: 'textarea', full: true }
+    { label: 'الهدف المهني — English', path: 'objective.en', type: 'textarea' },
+    { label: 'الهدف المهني — العربية', path: 'objective.ar', type: 'textarea' }
   ];
   const contactFields = [
     { label: 'البريد الإلكتروني', path: 'contact.email', type: 'email' }, { label: 'رابط GitHub', path: 'contact.github', type: 'url' },
@@ -218,6 +218,8 @@ document.addEventListener('DOMContentLoaded', () => {
     byId('panel-overview').classList.toggle('active', tab === 'overview');
     byId('panel-editor').classList.toggle('active', tab !== 'overview' && tab !== 'users');
     byId('panel-users').classList.toggle('active', tab === 'users');
+    byId('editor-layout').classList.toggle('single-column', !collections[tab]);
+    byId('editor-layout').dataset.section = tab;
     byId('items-column').hidden = !collections[tab];
     byId('add-item').hidden = !collections[tab];
     if (collections[tab]) { selectedIndex = Math.min(selectedIndex, Math.max(0, draft[collections[tab].path].length - 1)); renderItemList(); }

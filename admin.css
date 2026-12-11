@@ -123,3 +123,12 @@ html.light-theme .welcome-card{background:linear-gradient(135deg,var(--card-bg),
 .translate-field-button[aria-busy=true]{opacity:.7;cursor:wait}
 .translate-field-button:focus-visible{outline:2px solid var(--slate-400);outline-offset:2px}
 @media(max-width:480px){.field-heading{align-items:flex-start;flex-direction:column}.translate-field-button{min-height:34px}}
+/* The field editor occupies the whole canvas when there is no collection picker. */
+.editor-layout.single-column{grid-template-columns:minmax(0,1fr)}
+.editor-layout.single-column .form-card{grid-column:1/-1}
+.editor-form{gap:12px 14px;margin-top:18px;align-content:start}
+.field textarea{min-height:92px;line-height:1.65}
+.editor-layout[data-section=visibility] .editor-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+.editor-layout[data-section=visibility] .editor-tip{grid-column:1/-1}
+@media(max-width:1050px){.editor-layout.single-column{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.editor-layout[data-section=visibility] .editor-form{grid-template-columns:minmax(0,1fr)}}
