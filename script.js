@@ -7,13 +7,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const safeImage = value => /^(https:\/\/|assets\/|\.\/|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(String(value || '')) ? String(value) : '';
     const safeLink = value => /^https:\/\//i.test(String(value || '')) ? String(value) : '#';
 
-    // Render the cached starter content, then replace it with the public database copy on Netlify.
+    // Render built-in starter content first, then replace it with the public database copy on Netlify.
     function renderContent() {
         document.querySelectorAll('#year, #year-ar').forEach(el => el.textContent = new Date().getFullYear());
         const visibility = data.visibility || {};
         const isVisible = value => value !== false;
         const showSection = key => isVisible(visibility[key]);
         const labels = data.labels;
+        const currentLanguage = lang();
+        const title = data.profile.siteTitle?.[currentLanguage] || data.profile.name[currentLanguage];
+        document.title = title;
+        const description = document.querySelector('meta[name="description"]');
+        if (description) description.content = data.profile.siteDescription?.[lang()] || '';
+        const logo = document.querySelector('.logo');
+        const brand = labels.brand || { en: 'Portfolio', ar: 'معرض الأعمال' };
+        if (logo) logo.innerHTML = `<span class="en">${esc(brand.en)}<span>.</span></span><span class="ar">${esc(brand.ar)}<span>.</span></span>`;
+        const placeholders = labels.formPlaceholders || {};
+        [['.lang-placeholder-name', placeholders.name], ['.lang-placeholder-email', placeholders.email], ['.lang-placeholder-message', placeholders.message]].forEach(([selector, value]) => {
+            const input = document.querySelector(selector);
+            if (input) input.placeholder = value?.[currentLanguage] || '';
+        });
         const sectionIds = { home: 'home', about: 'about', skills: 'skills', projects: 'projects', objective: 'objective', contact: 'contact', footer: 'footer' };
         Object.entries(sectionIds).forEach(([key, id]) => { const section = document.getElementById(id); if (section) section.hidden = !showSection(key); });
         const experienceCol = document.querySelector('.experience-col');
@@ -45,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const profile = document.querySelector('.hero-profile-img');
         profile.src = safeImage(data.profile.image) || 'assets/profile.jpg';
         profile.alt = data.profile.name[lang()];
+        profile.loading = 'eager'; profile.fetchPriority = 'high'; profile.decoding = 'async';
 
         const about = document.querySelector('.about-text');
         const paragraphs = (data.about.paragraphs || []).filter(item => isVisible(item.visible));
@@ -55,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('.about').hidden = !showSection('about') || (!paragraphs.length && !stats.length);
 
         const skills = (data.skills || []).filter(skill => isVisible(skill.visible));
-        document.querySelector('.skills-grid').innerHTML = skills.map(skill => `<div class="skill-card reveal"><i class="${esc(skill.icon)}" style="color:${/^#[0-9a-f]{3,8}$/i.test(skill.color || '') ? skill.color : '#879b82'}"></i><h3 class="theme-adaptive-text">${esc(skill.name)}${skill.learning ? ` <span class="badge"><span class="en">Learning</span><span class="ar">قيد التعلم</span></span>` : ''}</h3></div>`).join('');
+        document.querySelector('.skills-grid').innerHTML = skills.map(skill => `<div class="skill-card reveal"><i class="${esc(skill.icon)}" style="color:var(--accent-blue)"></i><h3 class="theme-adaptive-text">${esc(skill.name)}${skill.learning ? ` <span class="badge"><span class="en">Learning</span><span class="ar">قيد التعلم</span></span>` : ''}</h3></div>`).join('');
         document.querySelector('.skills').hidden = !showSection('skills') || !skills.length;
         const projects = (data.projects || []).filter(project => isVisible(project.visible));
         const featured = projects.find(project => project.featured) || projects[0];
@@ -67,9 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const featureMarkup = (project, language) => (project.features?.[language] || '').split('|').filter(Boolean).map(item => `<li><i class="fas fa-check-circle"></i>${esc(item)}</li>`).join('');
         if (featured) {
             const hasFeatures = Boolean((featured.features?.en || featured.features?.ar || '').trim());
-            featuredWrap.innerHTML = `<div class="project-image" ${featured.imageVisible === false ? 'hidden' : ''}><img src="${esc(safeImage(featured.image))}" alt="${esc(featured.title[lang()])}"></div><div class="project-info"><div class="project-header"><span class="project-type">${bi(labels.headings.featured)}</span><h3 ${featured.titleVisible === false ? 'hidden' : ''}>${bi(featured.title)}</h3></div><div class="project-desc" ${featured.descriptionVisible === false ? 'hidden' : ''}><p class="en">${esc(featured.description.en)}</p><p class="ar">${esc(featured.description.ar)}</p></div><ul class="feature-list en" ${featured.featuresVisible === false || !hasFeatures ? 'hidden' : ''}>${featureMarkup(featured, 'en')}</ul><ul class="feature-list ar" ${featured.featuresVisible === false || !hasFeatures ? 'hidden' : ''}>${featureMarkup(featured, 'ar')}</ul><div class="project-tags" ${featured.tagsVisible === false || !featured.tags ? 'hidden' : ''}>${tagsMarkup(featured)}</div></div>`;
+            featuredWrap.innerHTML = `<div class="project-image" ${featured.imageVisible === false ? 'hidden' : ''}><img src="${esc(safeImage(featured.image))}" alt="${esc(featured.title[lang()])}" loading="lazy" decoding="async"></div><div class="project-info"><div class="project-header"><span class="project-type">${bi(labels.headings.featured)}</span><h3 ${featured.titleVisible === false ? 'hidden' : ''}>${bi(featured.title)}</h3></div><div class="project-desc" ${featured.descriptionVisible === false ? 'hidden' : ''}><p class="en">${esc(featured.description.en)}</p><p class="ar">${esc(featured.description.ar)}</p></div><ul class="feature-list en" ${featured.featuresVisible === false || !hasFeatures ? 'hidden' : ''}>${featureMarkup(featured, 'en')}</ul><ul class="feature-list ar" ${featured.featuresVisible === false || !hasFeatures ? 'hidden' : ''}>${featureMarkup(featured, 'ar')}</ul><div class="project-tags" ${featured.tagsVisible === false || !featured.tags ? 'hidden' : ''}>${tagsMarkup(featured)}</div></div>`;
         }
-        document.querySelector('.projects-grid').innerHTML = regular.map(project => `<article class="project-card reveal"><div class="card-img" ${project.imageVisible === false ? 'hidden' : ''}><img src="${esc(safeImage(project.image))}" alt="${esc(project.title[lang()])}"></div><div class="card-content"><h3 ${project.titleVisible === false ? 'hidden' : ''}>${bi(project.title)}</h3><p ${project.descriptionVisible === false ? 'hidden' : ''}>${bi(project.description)}</p><ul class="feature-list en" ${project.featuresVisible === false || !(project.features?.en || project.features?.ar) ? 'hidden' : ''}>${featureMarkup(project, 'en')}</ul><ul class="feature-list ar" ${project.featuresVisible === false || !(project.features?.en || project.features?.ar) ? 'hidden' : ''}>${featureMarkup(project, 'ar')}</ul><div class="project-tags" ${project.tagsVisible === false || !project.tags ? 'hidden' : ''}>${tagsMarkup(project)}</div></div></article>`).join('');
+        document.querySelector('.projects-grid').innerHTML = regular.map(project => `<article class="project-card reveal"><div class="card-img" ${project.imageVisible === false ? 'hidden' : ''}><img src="${esc(safeImage(project.image))}" alt="${esc(project.title[lang()])}" loading="lazy" decoding="async"></div><div class="card-content"><h3 ${project.titleVisible === false ? 'hidden' : ''}>${bi(project.title)}</h3><p ${project.descriptionVisible === false ? 'hidden' : ''}>${bi(project.description)}</p><ul class="feature-list en" ${project.featuresVisible === false || !(project.features?.en || project.features?.ar) ? 'hidden' : ''}>${featureMarkup(project, 'en')}</ul><ul class="feature-list ar" ${project.featuresVisible === false || !(project.features?.en || project.features?.ar) ? 'hidden' : ''}>${featureMarkup(project, 'ar')}</ul><div class="project-tags" ${project.tagsVisible === false || !project.tags ? 'hidden' : ''}>${tagsMarkup(project)}</div></div></article>`).join('');
         document.querySelector('.projects').hidden = !showSection('projects') || !projects.length;
         document.querySelector('.timeline').innerHTML = experienceItems.map(item => `<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><h4 ${item.roleVisible === false ? 'hidden' : ''}>${bi(item.role)}</h4><p ${item.organizationVisible === false ? 'hidden' : ''}>${bi(item.organization)}</p><ul class="en" ${item.bulletsVisible === false ? 'hidden' : ''}>${(item.bullets.en || '').split('|').filter(Boolean).map(text => `<li>${esc(text)}</li>`).join('')}</ul><ul class="ar" ${item.bulletsVisible === false ? 'hidden' : ''}>${(item.bullets.ar || '').split('|').filter(Boolean).map(text => `<li>${esc(text)}</li>`).join('')}</ul></div></div>`).join('');
         document.querySelector('.services-grid').innerHTML = serviceItems.map(service => `<article class="service-card"><i class="${esc(service.icon)}" ${service.iconVisible === false ? 'hidden' : ''}></i><h4 ${service.titleVisible === false ? 'hidden' : ''}>${bi(service.title)}</h4><p ${service.descriptionVisible === false ? 'hidden' : ''}>${bi(service.description)}</p></article>`).join('');
@@ -84,7 +98,12 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('.contact-form').hidden = data.contact.formVisible === false;
         document.querySelector('.contact').hidden = !showSection('contact') || (data.contact.titleVisible === false && data.contact.introVisible === false && data.contact.emailVisible === false && data.contact.socialsVisible === false && data.contact.formVisible === false);
         document.querySelector('#submitBtn').innerHTML = `<span class="en">${esc(labels.sendMessage.en)} <i class="fas fa-paper-plane"></i></span><span class="ar">${esc(labels.sendMessage.ar)} <i class="fas fa-paper-plane" style="transform:scaleX(-1)"></i></span>`;
-        document.querySelector('.footer-content p').innerHTML = bi({ en: `Copyright © ${new Date().getFullYear()} ${data.profile.name.en}. All rights reserved.`, ar: `حقوق النشر © ${new Date().getFullYear()} ${data.profile.name.ar}. جميع الحقوق محفوظة.` });
+        const footerText = locale => String(labels.footer?.[locale] || '© {year} {name}')
+            .replaceAll('{year}', String(new Date().getFullYear()))
+            .replaceAll('{name}', data.profile.name?.[locale] || '');
+        document.querySelector('.footer-content p').innerHTML = bi({ en: footerText('en'), ar: footerText('ar') });
+        const subject = document.querySelector('.contact-form input[name="_subject"]');
+        if (subject) subject.value = labels.contactSubject?.[currentLanguage] || 'New message from Portfolio';
         const emailLink = document.querySelector('.contact-email a');
         emailLink.textContent = data.contact.email; emailLink.href = `mailto:${data.contact.email}`;
         const socials = document.querySelectorAll('.social-links a');
@@ -154,13 +173,9 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('portfolio-theme', html.classList.contains('light-theme') ? 'light' : 'dark');
     });
 
-    const placeholders = { en: ['Your Name', 'Your Email', 'Your Message'], ar: ['الاسم', 'البريد الإلكتروني', 'رسالتك'] };
     function setLanguage(language) {
         html.lang = language; html.dir = language === 'ar' ? 'rtl' : 'ltr';
         localStorage.setItem('portfolio-lang', language);
-        document.querySelector('.lang-placeholder-name').placeholder = placeholders[language][0];
-        document.querySelector('.lang-placeholder-email').placeholder = placeholders[language][1];
-        document.querySelector('.lang-placeholder-message').placeholder = placeholders[language][2];
         renderContent();
     }
     setLanguage(localStorage.getItem('portfolio-lang') || 'en');

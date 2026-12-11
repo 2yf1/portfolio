@@ -23,7 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { label: 'إظهار وصف المشروع', path: 'descriptionVisible', type: 'checkbox' }, { label: 'إظهار التقنيات', path: 'tagsVisible', type: 'checkbox' }, { label: 'إظهار قائمة المميزات', path: 'featuresVisible', type: 'checkbox' }
     ] },
     skills: { heading: 'المهارات', path: 'skills', fields: [
-      { label: 'اسم المهارة / التقنية', path: 'name', type: 'text' }, { label: 'أيقونة Font Awesome', path: 'icon', type: 'text' }, { label: 'لون الأيقونة (HEX)', path: 'color', type: 'color' }, { label: 'إظهار شارة «قيد التعلم»', path: 'learning', type: 'checkbox' }, { label: 'إظهار المهارة على الموقع', path: 'visible', type: 'checkbox', full: true }
+      { label: 'اسم المهارة / التقنية', path: 'name', type: 'text' }, { label: 'أيقونة Font Awesome', path: 'icon', type: 'text' }, { label: 'إظهار شارة «قيد التعلم»', path: 'learning', type: 'checkbox' }, { label: 'إظهار المهارة على الموقع', path: 'visible', type: 'checkbox', full: true }
     ] },
     experience: { heading: 'الخبرات', path: 'experience', fields: [
       { label: 'المسمى الوظيفي — English', path: 'role.en', type: 'text' }, { label: 'المسمى الوظيفي — العربية', path: 'role.ar', type: 'text' },
@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ] }
   };
   const labelFields = [
+    { label: 'اسم العلامة في القائمة — English', path: 'labels.brand.en', type: 'text' }, { label: 'اسم العلامة في القائمة — العربية', path: 'labels.brand.ar', type: 'text' },
     { label: 'عبارة الترحيب — English', path: 'labels.greeting.en', type: 'text' }, { label: 'عبارة الترحيب — العربية', path: 'labels.greeting.ar', type: 'text' },
     { label: 'زر المشاريع — English', path: 'labels.viewProjects.en', type: 'text' }, { label: 'زر المشاريع — العربية', path: 'labels.viewProjects.ar', type: 'text' },
     { label: 'زر التواصل — English', path: 'labels.contactMe.en', type: 'text' }, { label: 'زر التواصل — العربية', path: 'labels.contactMe.ar', type: 'text' },
@@ -49,24 +50,45 @@ document.addEventListener('DOMContentLoaded', () => {
     ]),
     { label: 'عنوان دعوة التواصل — English', path: 'labels.contactTitle.en', type: 'text', full: true }, { label: 'عنوان دعوة التواصل — العربية', path: 'labels.contactTitle.ar', type: 'text', full: true },
     { label: 'نص دعوة التواصل — English', path: 'labels.contactIntro.en', type: 'textarea', full: true }, { label: 'نص دعوة التواصل — العربية', path: 'labels.contactIntro.ar', type: 'textarea', full: true },
-    { label: 'زر إرسال الرسالة — English', path: 'labels.sendMessage.en', type: 'text' }, { label: 'زر إرسال الرسالة — العربية', path: 'labels.sendMessage.ar', type: 'text' }
+    { label: 'زر إرسال الرسالة — English', path: 'labels.sendMessage.en', type: 'text' }, { label: 'زر إرسال الرسالة — العربية', path: 'labels.sendMessage.ar', type: 'text' },
+    { label: 'حقل الاسم — English', path: 'labels.formPlaceholders.name.en', type: 'text' }, { label: 'حقل الاسم — العربية', path: 'labels.formPlaceholders.name.ar', type: 'text' },
+    { label: 'حقل البريد — English', path: 'labels.formPlaceholders.email.en', type: 'text' }, { label: 'حقل البريد — العربية', path: 'labels.formPlaceholders.email.ar', type: 'text' },
+    { label: 'حقل الرسالة — English', path: 'labels.formPlaceholders.message.en', type: 'text' }, { label: 'حقل الرسالة — العربية', path: 'labels.formPlaceholders.message.ar', type: 'text' },
+    { label: 'نص التذييل — English', path: 'labels.footer.en', type: 'text', full: true }, { label: 'نص التذييل — العربية', path: 'labels.footer.ar', type: 'text', full: true },
+    { label: 'عنوان الرسالة — English', path: 'labels.contactSubject.en', type: 'text' }, { label: 'عنوان الرسالة — العربية', path: 'labels.contactSubject.ar', type: 'text' }
   ];
   const profileFields = [
     { label: 'الاسم — English', path: 'profile.name.en', type: 'text' }, { label: 'الاسم — العربية', path: 'profile.name.ar', type: 'text' },
     { label: 'التخصص — English', path: 'profile.role.en', type: 'text', full: true }, { label: 'التخصص — العربية', path: 'profile.role.ar', type: 'text', full: true },
     { label: 'نبذة قصيرة — English', path: 'profile.intro.en', type: 'textarea', full: true }, { label: 'نبذة قصيرة — العربية', path: 'profile.intro.ar', type: 'textarea', full: true },
+    { label: 'عنوان المتصفح — English', path: 'profile.siteTitle.en', type: 'text', full: true }, { label: 'عنوان المتصفح — العربية', path: 'profile.siteTitle.ar', type: 'text', full: true },
+    { label: 'وصف محركات البحث — English', path: 'profile.siteDescription.en', type: 'textarea', full: true }, { label: 'وصف محركات البحث — العربية', path: 'profile.siteDescription.ar', type: 'textarea', full: true },
     { label: 'الصورة الشخصية', path: 'profile.image', type: 'image', full: true },
     { label: 'إظهار الاسم', path: 'profile.nameVisible', type: 'checkbox' }, { label: 'إظهار المسمى الوظيفي', path: 'profile.roleVisible', type: 'checkbox' },
     { label: 'إظهار النبذة القصيرة', path: 'profile.introVisible', type: 'checkbox' }, { label: 'إظهار الصورة الشخصية', path: 'profile.imageVisible', type: 'checkbox' },
     { label: 'إظهار أزرار الواجهة', path: 'profile.actionsVisible', type: 'checkbox' }, { label: 'إظهار عبارة الترحيب', path: 'profile.greetingVisible', type: 'checkbox' }
   ];
-  const aboutFields = [
-    { label: 'الفقرة الأولى — English', path: 'about.paragraphs.0.en', type: 'textarea', full: true }, { label: 'الفقرة الأولى — العربية', path: 'about.paragraphs.0.ar', type: 'textarea', full: true }, { label: 'إظهار الفقرة الأولى', path: 'about.paragraphs.0.visible', type: 'checkbox' },
-    { label: 'الفقرة الثانية — English', path: 'about.paragraphs.1.en', type: 'textarea', full: true }, { label: 'الفقرة الثانية — العربية', path: 'about.paragraphs.1.ar', type: 'textarea', full: true }, { label: 'إظهار الفقرة الثانية', path: 'about.paragraphs.1.visible', type: 'checkbox' },
-    { label: 'قيمة المعلومة الأولى', path: 'about.stats.0.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.0.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.0.ar', type: 'text' }, { label: 'إظهار المعلومة الأولى', path: 'about.stats.0.visible', type: 'checkbox' },
-    { label: 'قيمة المعلومة الثانية', path: 'about.stats.1.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.1.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.1.ar', type: 'text' }, { label: 'إظهار المعلومة الثانية', path: 'about.stats.1.visible', type: 'checkbox' },
-    { label: 'قيمة المعلومة الثالثة', path: 'about.stats.2.value', type: 'text' }, { label: 'وصفها English', path: 'about.stats.2.en', type: 'text' }, { label: 'وصفها العربية', path: 'about.stats.2.ar', type: 'text' }, { label: 'إظهار المعلومة الثالثة', path: 'about.stats.2.visible', type: 'checkbox' }
-  ];
+  function aboutFields() {
+    const fields = [{ type: 'group', text: 'نصوص النبذة' }];
+    (draft.about.paragraphs || []).forEach((_, index) => {
+      fields.push({ type: 'group', text: `الفقرة ${index + 1}` },
+        { label: 'النص — English', path: `about.paragraphs.${index}.en`, type: 'textarea', full: true },
+        { label: 'النص — العربية', path: `about.paragraphs.${index}.ar`, type: 'textarea', full: true },
+        { label: 'إظهار الفقرة', path: `about.paragraphs.${index}.visible`, type: 'checkbox' },
+        { type: 'action', action: 'remove-paragraph', index, text: 'حذف الفقرة' });
+    });
+    fields.push({ type: 'action', action: 'add-paragraph', text: 'إضافة فقرة' }, { type: 'group', text: 'الإحصاءات' });
+    (draft.about.stats || []).forEach((_, index) => {
+      fields.push({ type: 'group', text: `الإحصائية ${index + 1}` },
+        { label: 'القيمة', path: `about.stats.${index}.value`, type: 'text' },
+        { label: 'الوصف — English', path: `about.stats.${index}.en`, type: 'text' },
+        { label: 'الوصف — العربية', path: `about.stats.${index}.ar`, type: 'text' },
+        { label: 'إظهار الإحصائية', path: `about.stats.${index}.visible`, type: 'checkbox' },
+        { type: 'action', action: 'remove-stat', index, text: 'حذف الإحصائية' });
+    });
+    fields.push({ type: 'action', action: 'add-stat', text: 'إضافة إحصائية' });
+    return fields;
+  }
   const objectiveFields = [
     { label: 'الهدف المهني — English', path: 'objective.en', type: 'textarea', full: true },
     { label: 'الهدف المهني — العربية', path: 'objective.ar', type: 'textarea', full: true }
@@ -92,11 +114,11 @@ document.addEventListener('DOMContentLoaded', () => {
     target[keys[keys.length - 1]] = value;
   }
   function notify(text, error = false) {
-    const box = byId('notice'); box.textContent = text; box.style.background = error ? 'rgba(239,95,117,.12)' : ''; box.style.color = error ? '#ef8291' : ''; box.classList.add('show');
+    const box = byId('notice'); box.textContent = text; box.classList.toggle('error', error); box.classList.add('show');
     clearTimeout(notify.timer); notify.timer = setTimeout(() => box.classList.remove('show'), 3500);
   }
-  function setUnsaved() { byId('save-state').textContent = 'توجد تغييرات غير محفوظة'; byId('save-state').previousElementSibling.style.background = '#f0b85e'; }
-  function markSaved() { byId('save-state').textContent = 'محفوظة على الخادم'; byId('save-state').previousElementSibling.style.background = ''; }
+  function setUnsaved() { byId('save-state').textContent = 'توجد تغييرات غير محفوظة'; byId('save-state').previousElementSibling.classList.add('pending'); }
+  function markSaved() { byId('save-state').textContent = 'محفوظة على قاعدة البيانات'; byId('save-state').previousElementSibling.classList.remove('pending'); }
   function itemName(tab, item) {
     if (tab === 'projects') return item.title?.ar || item.title?.en || 'مشروع جديد';
     if (tab === 'experience') return item.role?.ar || item.role?.en || 'خبرة جديدة';
@@ -109,6 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function fieldMarkup(field) {
     if (field.type === 'tip') return `<div class="editor-tip"><i class="fas fa-circle-info"></i> ${escapeHtml(field.text)}</div>`;
+    if (field.type === 'group') return `<h4 class="editor-group">${escapeHtml(field.text)}</h4>`;
+    if (field.type === 'action') return `<button type="button" class="editor-action ${field.action.startsWith('remove') ? 'editor-remove' : ''}" data-about-action="${escapeHtml(field.action)}" data-index="${Number(field.index ?? -1)}"><i class="fas ${field.action.startsWith('add') ? 'fa-plus' : 'fa-trash-can'}"></i>${escapeHtml(field.text)}</button>`;
     const val = getPath(currentObject(), field.path);
     const full = field.full ? ' full' : '';
     const path = escapeHtml(field.path);
@@ -121,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `<div class="field${full}"><label>${escapeHtml(field.label)}</label>${control}${field.type === 'lines' ? '<span class="hint">سيظهر كل سطر كعنصر مستقل في الموقع.</span>' : ''}</div>`;
   }
   function renderForm() {
-    const fields = currentTab === 'profile' ? profileFields : currentTab === 'visibility' ? visibilityFields : currentTab === 'labels' ? labelFields : currentTab === 'about' ? aboutFields : currentTab === 'objective' ? objectiveFields : currentTab === 'contact' ? contactFields : collections[currentTab].fields;
+    const fields = currentTab === 'profile' ? profileFields : currentTab === 'visibility' ? visibilityFields : currentTab === 'labels' ? labelFields : currentTab === 'about' ? aboutFields() : currentTab === 'objective' ? objectiveFields : currentTab === 'contact' ? contactFields : collections[currentTab].fields;
     byId('form-heading').textContent = currentTab === 'profile' ? 'معلومات التعريف والصورة' : currentTab === 'visibility' ? 'تحكم بظهور أقسام الموقع ومحتواه' : currentTab === 'labels' ? 'عناوين الأقسام والواجهة' : currentTab === 'about' ? 'النصوص والتفاصيل' : currentTab === 'objective' ? 'الهدف المهني' : currentTab === 'contact' ? 'روابط ووسائل التواصل' : itemName(currentTab, currentObject());
     byId('form-kicker').textContent = currentTab === 'profile' ? 'معلومات الواجهة الرئيسية' : currentTab === 'visibility' ? 'الإعدادات المحفوظة في قاعدة البيانات' : currentTab === 'labels' ? 'حرّر النصوص الظاهرة في القوائم والعناوين' : 'يمكنك تعديل جميع الحقول';
     byId('editor-form').innerHTML = fields.map(fieldMarkup).join('');
@@ -133,6 +157,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
     byId('editor-form').querySelectorAll('.image-upload').forEach(input => input.addEventListener('change', handleImage));
     byId('editor-form').querySelectorAll('input[type=color]').forEach(input => input.addEventListener('input', setUnsaved));
+    byId('editor-form').querySelectorAll('[data-about-action]').forEach(button => button.addEventListener('click', () => {
+      updateDraft();
+      const index = Number(button.dataset.index);
+      switch (button.dataset.aboutAction) {
+        case 'add-paragraph': draft.about.paragraphs.push({ en: '', ar: '', visible: true }); break;
+        case 'remove-paragraph': if (confirm('حذف هذه الفقرة من محتوى الموقع؟')) draft.about.paragraphs.splice(index, 1); else return; break;
+        case 'add-stat': draft.about.stats.push({ value: '', en: '', ar: '', visible: true }); break;
+        case 'remove-stat': if (confirm('حذف هذه الإحصائية من محتوى الموقع؟')) draft.about.stats.splice(index, 1); else return; break;
+      }
+      renderForm(); setUnsaved();
+    }));
   }
   function updateDraft() {
     if (currentTab === 'overview' || currentTab === 'users') return;
@@ -179,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
   byId('editor-form').addEventListener('change', event => { if (event.target.type === 'checkbox') { updateDraft(); setUnsaved(); } });
   byId('add-item').addEventListener('click', () => {
     updateDraft(); const items = draft[collections[currentTab].path];
-    const blank = { projects: { featured: false, title: { en: 'New project', ar: 'مشروع جديد' }, description: { en: '', ar: '' }, image: '', tags: '', features: { en: '', ar: '' }, visible: true, titleVisible: true, imageVisible: true, descriptionVisible: true, tagsVisible: true, featuresVisible: true }, skills: { name: 'مهارة جديدة', icon: 'fa-solid fa-code', color: '#a6b9a7', learning: false, visible: true }, experience: { role: { en: 'New role', ar: 'خبرة جديدة' }, organization: { en: '', ar: '' }, bullets: { en: '', ar: '' }, visible: true, roleVisible: true, organizationVisible: true, bulletsVisible: true }, services: { icon: 'fas fa-star', title: { en: 'New service', ar: 'خدمة جديدة' }, description: { en: '', ar: '' }, visible: true, iconVisible: true, titleVisible: true, descriptionVisible: true } }[currentTab];
+    const blank = { projects: { featured: false, title: { en: 'New project', ar: 'مشروع جديد' }, description: { en: '', ar: '' }, image: '', tags: '', features: { en: '', ar: '' }, visible: true, titleVisible: true, imageVisible: true, descriptionVisible: true, tagsVisible: true, featuresVisible: true }, skills: { name: 'مهارة جديدة', icon: 'fa-solid fa-code', learning: false, visible: true }, experience: { role: { en: 'New role', ar: 'خبرة جديدة' }, organization: { en: '', ar: '' }, bullets: { en: '', ar: '' }, visible: true, roleVisible: true, organizationVisible: true, bulletsVisible: true }, services: { icon: 'fas fa-star', title: { en: 'New service', ar: 'خدمة جديدة' }, description: { en: '', ar: '' }, visible: true, iconVisible: true, titleVisible: true, descriptionVisible: true } }[currentTab];
     items.push(blank); selectedIndex = items.length - 1; renderItemList(); renderForm(); setUnsaved();
   });
   byId('delete-item').addEventListener('click', () => {
@@ -189,35 +224,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!confirm(`هل تريد حذف «${itemName(currentTab, items[selectedIndex])}»؟`)) return;
     items.splice(selectedIndex, 1); selectedIndex = Math.max(0, selectedIndex - 1); renderItemList(); renderForm(); setUnsaved();
   });
-  byId('save-button').addEventListener('click', async () => {
+  byId('save-button').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (button.disabled) return;
+    button.disabled = true; button.setAttribute('aria-busy', 'true');
     updateDraft();
     const payload = accessProfile?.role === 'admin'
       ? { content: draft }
       : { sections: Object.fromEntries(Object.keys(draft).filter(key => (accessProfile?.permissions || []).includes(key) && stableStringify(draft[key]) !== stableStringify(draftBaseline[key])).map(key => [key, draft[key]])) };
     try {
       if (accessProfile?.role !== 'admin' && !Object.keys(payload.sections).length) return notify('لا توجد تغييرات في الأقسام المصرّح لك بها.');
-      await api('content', 'PUT', payload); draftBaseline = structuredClone(draft); store.write(draft); markSaved(); notify('تم حفظ المحتوى على الخادم ونشره للموقع.'); refreshCounts();
-    } catch (error) { console.error(error); notify(error.message || 'تعذر الحفظ على الخادم.', true); }
+      await api('content', 'PUT', payload); draftBaseline = structuredClone(draft); markSaved(); notify('تم حفظ المحتوى على قاعدة البيانات ونشره للموقع.'); refreshCounts();
+    } catch (error) { console.error(error); notify(error.message || 'تعذر الحفظ على قاعدة البيانات.', true); }
+    finally { button.disabled = false; button.removeAttribute('aria-busy'); }
   });
   function refreshCounts() { byId('count-projects').textContent = draft.projects.filter(item => item.visible !== false).length; byId('count-skills').textContent = draft.skills.filter(item => item.visible !== false).length; byId('count-services').textContent = draft.services.filter(item => item.visible !== false).length; }
-  byId('export-button').addEventListener('click', () => {
-    updateDraft(); const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'younes-portfolio-backup.json'; link.click(); URL.revokeObjectURL(url); notify('تم تنزيل نسخة احتياطية من محتوى الموقع.');
-  });
-  const importFile = byId('import-file');
-  byId('import-trigger').addEventListener('click', () => importFile.click());
-  importFile.addEventListener('change', async () => {
-    const file = importFile.files?.[0]; if (!file) return;
-    try { const imported = JSON.parse(await file.text()); draft = store.merge(store.defaults, imported); selectedIndex = 0; renderTab(currentTab); setUnsaved(); notify('تم استيراد البيانات. اضغط «حفظ التغييرات» لتطبيقها.'); }
-    catch (error) { notify('ملف النسخة الاحتياطية غير صالح.', true); }
-    importFile.value = '';
-  });
   byId('reset-button').addEventListener('click', () => {
     if (!confirm('سيُستبدل محتوى الموقع بمحتوى البداية عند الحفظ. هل تريد المتابعة؟')) return;
     draft = structuredClone(store.defaults); selectedIndex = 0; renderTab('overview'); setUnsaved(); refreshCounts();
     notify('تم تحميل محتوى البداية. اضغط «حفظ التغييرات» لنشره.');
   });
   function messageAuth(text, error = true) {
-    const node = byId('auth-message'); node.textContent = text; node.classList.toggle('show', Boolean(text)); node.style.background = error ? '' : 'rgba(111,148,113,.13)'; node.style.color = error ? '' : 'var(--accent-cyan)';
+    const node = byId('auth-message'); node.textContent = text; node.classList.toggle('show', Boolean(text)); node.classList.toggle('success', !error);
   }
   function saveSession(session) {
     const expiry = Number(session.expires_at);
@@ -259,10 +287,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!me.role) throw new Error('هذا الحساب ليس لديه صلاحية للوحة التحكم.');
     const response = await api('content');
     draft = store.merge(store.defaults, response.content || store.defaults);
+    const initializedContent = !response.content && accessProfile.role === 'admin';
+    if (initializedContent) await api('content', 'PUT', { content: draft });
     draftBaseline = structuredClone(draft);
     document.body.classList.add('authenticated');
     applyAccess(); refreshCounts(); markSaved(); renderTab('overview');
     messageAuth('', false);
+    if (initializedContent) notify('تم إنشاء سجل المحتوى في قاعدة البيانات؛ أصبحت تعديلات الموقع تُحفظ مركزياً.');
   }
   async function login(email, password) {
     const response = await fetch(`${publicConfig.supabaseUrl}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: publicConfig.anonKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
@@ -308,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   byId('auth-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const button = byId('auth-submit'); button.disabled = true; messageAuth('');
+    const button = byId('auth-submit'); button.disabled = true; button.setAttribute('aria-busy', 'true'); messageAuth('');
     try {
       const email = byId('auth-email').value.trim(); const password = byId('auth-password').value;
       if (bootstrapMode) {
@@ -318,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
         messageAuth('تم إنشاء المسؤول الأول. سجّل الدخول الآن، ثم غيّر كلمة المرور المؤقتة فوراً.', false);
       } else await login(email, password);
     } catch (error) { messageAuth(error.message || 'تعذّر تسجيل الدخول.'); }
-    finally { button.disabled = false; }
+    finally { button.disabled = false; button.removeAttribute('aria-busy'); }
   });
   byId('logout-button').addEventListener('click', async () => {
     try { if (authSession?.access_token && publicConfig) await fetch(`${publicConfig.supabaseUrl}/auth/v1/logout`, { method: 'POST', headers: { apikey: publicConfig.anonKey, Authorization: `Bearer ${authSession.access_token}` } }); } catch { /* local session is cleared regardless */ }
@@ -328,9 +359,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return sectionPermissions.map(key => `<label class="permission-chip"><input type="checkbox" value="${key}" ${selected.includes(key) ? 'checked' : ''}>${permissionLabels[key]}</label>`).join('');
   }
   async function loadUsers() {
+    const list = byId('users-list');
+    list.setAttribute('aria-busy', 'true');
+    list.innerHTML = '<div class="users-loader" aria-hidden="true"><span class="skeleton-row"></span><span class="skeleton-row"></span><span class="skeleton-row"></span></div>';
     try {
       const result = await api('users');
-      byId('users-list').innerHTML = result.users.length ? result.users.map(user => `<article class="user-row" data-user-id="${escapeHtml(user.user_id)}"><div><div class="user-email">${escapeHtml(user.email)}</div><div class="user-role">${user.role === 'admin' ? 'مسؤول كامل' : 'محرر'}</div></div><div class="user-access">${user.role === 'admin' ? 'جميع الأقسام' : `<div class="permission-chips">${permissionInputs(user.permissions || [])}</div>`}</div><div class="user-actions">${user.role === 'admin' ? '' : '<button class="save-permissions">حفظ الصلاحيات</button>'}${user.user_id === accessProfile.user.id ? '' : '<button class="user-delete"><i class="fas fa-trash-can"></i> حذف</button>'}</div></article>`).join('') : '<div class="users-empty">لا توجد حسابات مساعدة بعد.</div>';
+      list.removeAttribute('aria-busy');
+      list.innerHTML = result.users.length ? result.users.map(user => `<article class="user-row" data-user-id="${escapeHtml(user.user_id)}"><div><div class="user-email">${escapeHtml(user.email)}</div><div class="user-role">${user.role === 'admin' ? 'مسؤول كامل' : 'محرر'}</div></div><div class="user-access">${user.role === 'admin' ? 'جميع الأقسام' : `<div class="permission-chips">${permissionInputs(user.permissions || [])}</div>`}</div><div class="user-actions">${user.role === 'admin' ? '' : '<button class="save-permissions">حفظ الصلاحيات</button>'}${user.user_id === accessProfile.user.id ? '' : '<button class="user-delete"><i class="fas fa-trash-can"></i> حذف</button>'}</div></article>`).join('') : '<div class="users-empty">لا توجد حسابات مساعدة بعد.</div>';
       byId('users-list').querySelectorAll('.save-permissions').forEach(button => button.addEventListener('click', async () => {
         const row = button.closest('[data-user-id]'); const permissions = [...row.querySelectorAll('input:checked')].map(input => input.value);
         try { await api('users', 'PATCH', { userId: row.dataset.userId, permissions }); notify('تم تحديث صلاحيات الحساب.'); await loadUsers(); } catch (error) { notify(error.message, true); }
@@ -339,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const row = button.closest('[data-user-id]'); if (!confirm(`حذف حساب ${row.querySelector('.user-email').textContent} نهائياً؟`)) return;
         try { await api('users', 'DELETE', { userId: row.dataset.userId }); notify('تم حذف الحساب.'); await loadUsers(); } catch (error) { notify(error.message, true); }
       }));
-    } catch (error) { byId('users-list').innerHTML = `<div class="users-empty">${escapeHtml(error.message)}</div>`; }
+    } catch (error) { list.removeAttribute('aria-busy'); list.innerHTML = `<div class="users-empty">${escapeHtml(error.message)}</div>`; }
   }
   byId('permission-checkboxes').innerHTML = permissionInputs(sectionPermissions);
   byId('user-create-form').addEventListener('submit', async event => {

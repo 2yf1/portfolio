@@ -5,6 +5,8 @@
       name: { en: 'Younes Al-Himyari', ar: 'يونس الحميري' },
       role: { en: 'Flutter Developer | Backend & API Developer', ar: 'مطور فلاتر | مطور واجهات خلفية و API' },
       intro: { en: 'Passionate about building mobile applications and transforming ideas into real, functional digital products. Skilled in mobile development and backend integration.', ar: 'شغوف ببناء تطبيقات الهاتف المحمول وتحويل الأفكار إلى منتجات رقمية حقيقية وعملية. أمتلك مهارات في تطوير الهواتف الذكية وتكامل الواجهات الخلفية.' },
+      siteTitle: { en: 'Younes Al-Himyari | Portfolio', ar: 'يونس الحميري | معرض الأعمال' },
+      siteDescription: { en: 'Portfolio of Younes Al-Himyari, Flutter Developer and Backend API Developer.', ar: 'معرض أعمال يونس الحميري، مطور Flutter والواجهات الخلفية وواجهات API.' },
       image: 'assets/profile.jpg', nameVisible: true, roleVisible: true, introVisible: true, imageVisible: true, actionsVisible: true, greetingVisible: true
     },
     visibility: { home: true, about: true, skills: true, projects: true, experience: true, services: true, objective: true, contact: true, footer: true },
@@ -20,14 +22,14 @@
       ]
     },
     skills: [
-      { name: 'Flutter', icon: 'fa-solid fa-mobile-screen', color: '#a6b9a7', visible: true },
-      { name: 'Dart', icon: 'fa-solid fa-code', color: '#91aaa9', visible: true },
-      { name: 'PHP', icon: 'fa-brands fa-php', color: '#aaa2b2', visible: true },
-      { name: 'MySQL', icon: 'fa-solid fa-database', color: '#9eafb1', visible: true },
-      { name: 'REST APIs', icon: 'fa-solid fa-network-wired', color: '#9fb69d', visible: true },
-      { name: 'UI/UX Design', icon: 'fa-solid fa-pen-nib', color: '#c0a6a0', visible: true },
-      { name: 'Git & GitHub', icon: 'fa-brands fa-github', color: '#aeb8aa', visible: true },
-      { name: 'Firebase', icon: 'fa-solid fa-fire', color: '#c6aa72', learning: true, visible: true }
+      { name: 'Flutter', icon: 'fa-solid fa-mobile-screen', visible: true },
+      { name: 'Dart', icon: 'fa-solid fa-code', visible: true },
+      { name: 'PHP', icon: 'fa-brands fa-php', visible: true },
+      { name: 'MySQL', icon: 'fa-solid fa-database', visible: true },
+      { name: 'REST APIs', icon: 'fa-solid fa-network-wired', visible: true },
+      { name: 'UI/UX Design', icon: 'fa-solid fa-pen-nib', visible: true },
+      { name: 'Git & GitHub', icon: 'fa-brands fa-github', visible: true },
+      { name: 'Firebase', icon: 'fa-solid fa-fire', learning: true, visible: true }
     ],
     projects: [
       { featured: true, title: { en: 'Beniath Project', ar: 'مشروع بنيان' }, description: { en: 'A full-featured e-commerce platform focused on building materials and furniture. It is a complete real-world system combining a Flutter frontend with a PHP backend and database integration.', ar: 'منصة تجارة إلكترونية متكاملة تركز على مواد البناء والأثاث. نظام حقيقي متكامل يجمع بين واجهة أمامية بفلاتر وواجهة خلفية بـ PHP وتكامل مع قاعدة البيانات.' }, image: 'assets/project_beniath.png', tags: 'Flutter, PHP, MySQL, Maps, REST API', features: { en: 'Product display system|Buying and selling functionality|Order management system|Payment integration|Delivery tracking with map system|Chat system between users|Admin panel for managing products & orders', ar: 'نظام عرض المنتجات|وظائف البيع والشراء|نظام إدارة الطلبات|تكامل بوابات الدفع|تتبع التوصيل باستخدام الخرائط|نظام محادثة بين المستخدمين|لوحة تحكم لإدارة المنتجات والطلبات' }, visible: true, titleVisible: true, imageVisible: true, descriptionVisible: true, tagsVisible: true, featuresVisible: true },
@@ -43,7 +45,11 @@
     objective: { en: 'To grow as a professional Flutter developer by building real-world, scalable applications and contributing to impactful digital solutions that benefit users and solve practical problems.', ar: 'النمو كمطور فلاتر محترف من خلال بناء تطبيقات حقيقية وقابلة للتوسع والمساهمة في حلول رقمية مؤثرة تفيد المستخدمين وتحل المشاكل العملية.' },
     contact: { email: 'younes200082@gmail.com', github: 'https://github.com/2yf1', instagram: 'https://www.instagram.com/2yf1_', whatsapp: 'https://wa.me/967777695215', emailVisible: true, socialsVisible: true, formVisible: true, titleVisible: true, introVisible: true },
     labels: {
+      brand: { en: 'Younes', ar: 'يونس' },
       greeting: { en: "Hello, I'm", ar: 'مرحباً، أنا' }, viewProjects: { en: 'View Projects', ar: 'شاهد المشاريع' }, contactMe: { en: 'Contact Me', ar: 'تواصل معي' },
+      formPlaceholders: { name: { en: 'Your Name', ar: 'الاسم' }, email: { en: 'Your Email', ar: 'البريد الإلكتروني' }, message: { en: 'Your Message', ar: 'رسالتك' } },
+      footer: { en: 'Copyright © {year} {name}. All rights reserved.', ar: 'حقوق النشر © {year} {name}. جميع الحقوق محفوظة.' },
+      contactSubject: { en: 'New message from Portfolio', ar: 'رسالة جديدة من معرض الأعمال' },
       nav: { about: { en: 'About', ar: 'نبذة عني' }, skills: { en: 'Skills', ar: 'المهارات' }, projects: { en: 'Projects', ar: 'المشاريع' }, experience: { en: 'Experience', ar: 'الخبرات' }, services: { en: 'Services', ar: 'الخدمات' }, contact: { en: 'Contact', ar: 'تواصل' } },
       headings: { about: { en: 'About Me', ar: 'نبذة عني' }, skills: { en: 'My Skills', ar: 'مهاراتي' }, projects: { en: 'Featured Projects', ar: 'المشاريع المميزة' }, experience: { en: 'Experience', ar: 'الخبرات' }, services: { en: 'Services', ar: 'الخدمات' }, objective: { en: 'Career Objective', ar: 'الهدف المهني' }, contact: { en: 'Get In Touch', ar: 'تواصل معي' }, featured: { en: 'Main Highlighted Project', ar: 'المشروع الرئيسي' } },
       contactTitle: { en: "Let's build something great together.", ar: 'دعنا نبني شيئاً رائعاً معاً.' },
@@ -52,17 +58,8 @@
     }
   };
   window.PortfolioContent = {
-    storageKey: 'portfolio-content-v1',
     defaults: starter,
-    read() {
-      try {
-        const saved = localStorage.getItem(this.storageKey);
-        return saved ? this.merge(starter, JSON.parse(saved)) : structuredClone(starter);
-      } catch (error) {
-        console.warn('Could not read saved portfolio content; using defaults.', error);
-        return structuredClone(starter);
-      }
-    },
+    read() { return structuredClone(starter); },
     merge(base, saved) {
       if (Array.isArray(base)) return Array.isArray(saved) ? saved.map((item, index) => index < base.length ? this.merge(base[index], item) : item) : structuredClone(base);
       if (base && typeof base === 'object') {
@@ -71,7 +68,6 @@
         return result;
       }
       return saved === undefined ? base : saved;
-    },
-    write(data) { localStorage.setItem(this.storageKey, JSON.stringify(data)); }
+    }
   };
 })();
