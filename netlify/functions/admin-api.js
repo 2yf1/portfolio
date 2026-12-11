@@ -2,11 +2,9 @@ const crypto = require('node:crypto');
 
 const PERMISSIONS = ['profile', 'labels', 'about', 'projects', 'skills', 'experience', 'services', 'objective', 'contact'];
 const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
-  'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
   'Content-Type': 'application/json; charset=utf-8',
-  'Cache-Control': 'no-store'
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff'
 };
 const response = (statusCode, payload) => ({ statusCode, headers: corsHeaders, body: JSON.stringify(payload) });
 const env = name => (process.env[name] || '').trim();
@@ -22,10 +20,18 @@ function config() {
   if (!url || !anon || !service) throw new Error('Server setup is incomplete. Configure SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY in Netlify.');
   return { url, anon, service };
 }
+function isLegacyJwtKey(key) {
+  return /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(key);
+}
 async function supabase(path, { method = 'GET', body, token, service = false, prefer } = {}) {
   const cfg = config();
   const key = service ? cfg.service : cfg.anon;
-  const headers = { apikey: key, Authorization: `Bearer ${token || key}` };
+  // Supabase's current short API keys are not JWTs: they belong in apikey
+  // only. Legacy JWT keys remain supported. User access
+  // tokens, when present, always take Authorization precedence.
+  const headers = { apikey: key };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  else if (service && isLegacyJwtKey(key)) headers.Authorization = `Bearer ${key}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (prefer) headers.Prefer = prefer;
   const result = await fetch(`${cfg.url}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -42,7 +48,13 @@ async function supabase(path, { method = 'GET', body, token, service = false, pr
 function parseBody(event) {
   if (!event.body) return {};
   const raw = event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body;
-  return JSON.parse(raw);
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Request JSON must be an object.');
+    return parsed;
+  } catch {
+    throw Object.assign(new Error('Invalid request body.'), { status: 400 });
+  }
 }
 function bearer(event) {
   const header = event.headers?.authorization || event.headers?.Authorization || '';
@@ -62,11 +74,6 @@ function sanitizePermissions(value) {
   if (!Array.isArray(value)) return [];
   return [...new Set(value.filter(item => PERMISSIONS.includes(item)))];
 }
-function stableStringify(value) {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
-  if (value && typeof value === 'object') return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
-  return JSON.stringify(value);
-}
 async function hasAdmin() {
   const rows = await supabase('/rest/v1/user_permissions?select=user_id&role=eq.admin&limit=1', { service: true });
   return rows.length > 0;
@@ -75,11 +82,15 @@ async function createAuthUser(email, password) {
   try {
     return await supabase('/auth/v1/admin/users', { method: 'POST', service: true, body: { email, password, email_confirm: true } });
   } catch (error) {
-    if (error.status !== 422 && error.status !== 400) throw error;
+    if (error.status !== 422) throw error;
     const list = await supabase('/auth/v1/admin/users?page=1&per_page=100', { service: true });
     const existing = (list.users || []).find(user => user.email?.toLowerCase() === email.toLowerCase());
     if (!existing) throw error;
-    return await supabase(`/auth/v1/admin/users/${encodeURIComponent(existing.id)}`, { method: 'PUT', service: true, body: { password, email_confirm: true } });
+    // If the owner already created this Auth account, prove they know its
+    // password before attaching the initial admin role. Never reset it here.
+    const signedIn = await supabase('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password } });
+    if (signedIn.user?.id !== existing.id) throw Object.assign(new Error('البريد أو كلمة المرور لا يطابقان الحساب الموجود.'), { status: 401 });
+    return existing;
   }
 }
 async function route(event) {
@@ -90,7 +101,7 @@ async function route(event) {
     const configured = Boolean(env('SUPABASE_URL') && env('SUPABASE_ANON_KEY') && env('SUPABASE_SERVICE_ROLE_KEY'));
     if (!configured) return response(200, { configured: false, hasAdmin: false, bootstrapReady: false });
     const cfg = config();
-    return response(200, { configured: true, supabaseUrl: cfg.url, anonKey: cfg.anon, hasAdmin: await hasAdmin(), bootstrapReady: Boolean(env('ADMIN_BOOTSTRAP_TOKEN') && env('PORTFOLIO_ADMIN_EMAIL')), adminEmail: env('PORTFOLIO_ADMIN_EMAIL') });
+    return response(200, { configured: true, supabaseUrl: cfg.url, anonKey: cfg.anon, hasAdmin: await hasAdmin(), bootstrapReady: Boolean(env('ADMIN_BOOTSTRAP_TOKEN') && env('PORTFOLIO_ADMIN_EMAIL')) });
   }
   if (method === 'GET' && action === 'content') {
     const rows = await supabase('/rest/v1/portfolio_content?select=content&id=eq.main&limit=1', { service: true });
@@ -121,18 +132,24 @@ async function route(event) {
     return response(200, { content: rows?.[0]?.content || null });
   }
   if (method === 'PUT' && action === 'content') {
-    const incoming = input.content;
-    if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return response(400, { error: 'صيغة المحتوى غير صالحة.' });
-    if (JSON.stringify(incoming).length > 3_500_000) return response(413, { error: 'حجم المحتوى كبير جداً؛ قلّل أحجام الصور.' });
     const rows = await supabase('/rest/v1/portfolio_content?select=content&id=eq.main&limit=1', { service: true });
     const existing = rows?.[0]?.content || {};
-    if (access.role !== 'admin') {
+    let published;
+    if (access.role === 'admin') {
+      const incoming = input.content;
+      if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) return response(400, { error: 'صيغة المحتوى غير صالحة.' });
+      published = incoming;
+    } else {
+      const sections = input.sections;
+      if (!sections || typeof sections !== 'object' || Array.isArray(sections)) return response(400, { error: 'أرسل التعديلات على شكل أقسام.' });
       const allowed = new Set(sanitizePermissions(access.permissions));
-      const changed = new Set([...Object.keys(existing), ...Object.keys(incoming)].filter(key => stableStringify(existing[key]) !== stableStringify(incoming[key])));
-      const denied = [...changed].filter(key => !allowed.has(key));
+      const requested = Object.keys(sections);
+      const denied = requested.filter(key => !allowed.has(key));
       if (denied.length) return response(403, { error: `لا تملك صلاحية تعديل: ${denied.join(', ')}` });
+      published = { ...existing, ...sections };
     }
-    await supabase('/rest/v1/portfolio_content', { method: 'POST', service: true, body: { id: 'main', content: incoming, updated_by: user.id, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' });
+    if (JSON.stringify(published).length > 3_500_000) return response(413, { error: 'حجم المحتوى كبير جداً؛ قلّل أحجام الصور.' });
+    await supabase('/rest/v1/portfolio_content', { method: 'POST', service: true, body: { id: 'main', content: published, updated_by: user.id, updated_at: new Date().toISOString() }, prefer: 'resolution=merge-duplicates,return=minimal' });
     return response(200, { ok: true });
   }
   if (method === 'GET' && action === 'users') {
@@ -185,8 +202,15 @@ async function route(event) {
 exports.handler = async event => {
   try { return await route(event); }
   catch (error) {
-    console.error('Admin API error:', error.message);
-    const status = error.status || 500;
-    return response(status, { error: status >= 500 ? 'حدث خطأ بالخادم. راجع إعدادات Supabase وNetlify.' : error.message });
+    const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500 ? error.status : 500;
+    // Never log request bodies, tokens, upstream messages, or environment values.
+    console.error('Admin API request failed', { action: event.queryStringParameters?.action || 'unknown', status });
+    const safeMessage = status === 401 ? 'بيانات الدخول غير صحيحة أو انتهت الجلسة.'
+      : status === 403 ? 'ليس لديك صلاحية تنفيذ هذا الإجراء.'
+        : status === 404 ? 'المورد المطلوب غير موجود.'
+          : status === 422 ? 'البيانات غير مقبولة؛ تحقق من البريد وكلمة المرور.'
+            : status >= 500 ? 'حدث خطأ بالخادم. راجع إعدادات Supabase وNetlify.'
+              : 'الطلب غير صالح.';
+    return response(status, { error: safeMessage });
   }
 };
