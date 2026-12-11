@@ -2,21 +2,21 @@
    CSS Variables & Tokens
    ========================================================================== */
 :root {
-    /* Dark Mode (Default) Colors */
-    --bg-main: #0B0F19;
-    --bg-darker: #06090F;
-    --card-bg: rgba(22, 30, 46, 0.6);
-    --card-border: rgba(255, 255, 255, 0.08);
+    /* Midnight ink with jade and soft lilac accents */
+    --bg-main: #0c1220;
+    --bg-darker: #080d18;
+    --card-bg: rgba(20, 31, 48, 0.76);
+    --card-border: rgba(189, 212, 229, 0.11);
 
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
+    --text-primary: #f4f7fb;
+    --text-secondary: #a9b8c8;
+    --text-muted: #718296;
 
-    --accent-blue: #3B82F6;
-    --accent-purple: #8B5CF6;
-    --accent-cyan: #06B6D4;
+    --accent-blue: #73a9ff;
+    --accent-purple: #b19af8;
+    --accent-cyan: #71d9c7;
 
-    --gradient-primary: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    --gradient-primary: linear-gradient(130deg, #51cbb8 0%, #75a9ff 55%, #a987ef 100%);
     --gradient-secondary: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
 
     /* Typography */
@@ -40,17 +40,21 @@
 
 /* Light Theme Overrides */
 html.light-theme {
-    --bg-main: rgb(200, 208, 212);
-    --bg-darker: #F1F5F9;
-    --card-bg: rgba(255, 255, 255, 0.8);
-    --card-border: rgba(0, 0, 0, 0.08);
+    --bg-main: #f2f5f3;
+    --bg-darker: #e8eeeb;
+    --card-bg: rgba(255, 255, 255, 0.82);
+    --card-border: rgba(31, 68, 76, 0.12);
 
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #94A3B8;
+    --text-primary: #172a35;
+    --text-secondary: #536873;
+    --text-muted: #7d9097;
 
-    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.08);
-    --nav-bg: rgba(255, 255, 255, 0.9);
+    --accent-blue: #3976ca;
+    --accent-purple: #7657c7;
+    --accent-cyan: #168b7b;
+    --gradient-primary: linear-gradient(130deg, #168b7b 0%, #3976ca 55%, #7657c7 100%);
+    --shadow-card: 0 16px 45px rgba(24, 57, 66, 0.09);
+    --nav-bg: rgba(246, 249, 247, 0.9);
 }
 
 /* ==========================================================================
@@ -1365,3 +1369,11 @@ html[lang="ar"] .form-group textarea {
         text-align: center;
     }
 }
+/* Refined links, focus states and motion polish */
+.dashboard-link{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--card-border);border-radius:999px;background:var(--card-bg);font-size:.77rem;font-weight:700;color:var(--text-primary);white-space:nowrap}.dashboard-link i{color:var(--accent-cyan)}.dashboard-link:hover{transform:translateY(-2px);border-color:var(--accent-cyan);color:var(--accent-cyan);box-shadow:0 7px 24px rgba(81,203,184,.13)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent-cyan),transparent 28%);outline-offset:3px}
+.project-card,.service-card,.skill-card,.project-showcase{transition:transform .38s cubic-bezier(.2,.75,.2,1),box-shadow .38s ease,border-color .3s ease,background-color .3s ease}
+.project-card:hover,.service-card:hover{box-shadow:var(--shadow-card)}
+.background-shapes{pointer-events:none}
+@media(max-width:768px){.dashboard-link{padding:8px 9px;font-size:.7rem;gap:5px}.nav-actions{gap:8px}.nav-actions .dashboard-link{position:absolute;right:50%;transform:translateX(50%)}html[lang="ar"] .nav-actions .dashboard-link{right:50%;left:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
